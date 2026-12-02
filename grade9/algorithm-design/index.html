@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithm Design Tasks</title>
+<style>
+:root{
+  --purple:#534AB7; --deep:#26215C; --lilac:#EEEDFE;
+  --teal:#1D9E75; --teal-d:#085041; --teal-l:#E1F5EE;
+  --coral:#D85A30; --coral-d:#712B13; --coral-l:#FAECE7;
+  --amber:#EF9F27; --amber-d:#412402; --amber-l:#FAEEDA;
+  --ink:#2C2C2A; --grey:#5F5E5A; --panel:#F1EFE8; --line:#B4B2A9;
+  --ok:#3B6D11; --ok-l:#EAF3DE; --bad:#A32D2D; --bad-l:#FCEBEB;
+  --sans:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --mono:"Courier New",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:19px/1.5 var(--sans)}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 64px}
+header.top{background:var(--purple);color:#fff;padding:28px 0 22px}
+header.top h1{margin:0;font-size:34px;line-height:1.15}
+header.top p{margin:6px 0 0;color:var(--lilac);font-size:18px}
+.who{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 8px}
+.who label{display:flex;flex-direction:column;font-weight:bold;font-size:16px;color:var(--grey);flex:1 1 220px}
+input[type=text],textarea,select{font:inherit;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+input[type=text]:focus,textarea:focus,select:focus{outline:none;border-color:var(--purple)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.chip{border-radius:999px;padding:4px 14px;font-size:15px;font-weight:bold;background:var(--panel);color:var(--grey)}
+.chip.done{background:var(--ok-l);color:var(--ok)}
+section.task{margin-top:34px;border-radius:14px;overflow:hidden;border:2px solid var(--coral-l)}
+.bar{background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:10px}
+.bar h2{margin:0;font-size:28px}
+.pill{background:var(--amber);color:var(--amber-d);font-weight:bold;border-radius:999px;padding:3px 14px;font-size:16px;white-space:nowrap}
+.body{padding:18px}
+.goal{font-weight:bold;margin:0 0 12px}
+.goal b{color:var(--coral-d)}
+pre.code{font:18px/1.45 var(--mono);background:var(--coral-l);color:var(--coral-d);border-radius:10px;padding:14px 16px;margin:0;overflow-x:auto}
+.sub{font-size:21px;margin:22px 0 10px;color:var(--teal-d);border-left:6px solid var(--teal);padding-left:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+table.trace{border-collapse:collapse;width:100%}
+table.trace th{background:var(--coral);color:#fff;padding:8px;font-size:17px}
+table.trace td{border:1.5px solid var(--line);padding:4px;text-align:center}
+table.trace input{width:100%;min-width:0;text-align:center;font:18px var(--mono);border:none;padding:6px 2px;border-radius:6px}
+table.trace td.fixed{font:18px var(--mono);color:var(--grey);background:var(--panel)}
+.okc{background:var(--ok-l)!important;color:var(--ok)!important;font-weight:bold}
+.badc{background:var(--bad-l)!important;color:var(--bad)!important;font-weight:bold}
+.revealed{background:var(--amber-l)!important;color:var(--amber-d)!important}
+.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+button{font:bold 18px var(--sans);border:none;border-radius:10px;padding:10px 20px;cursor:pointer;background:var(--purple);color:#fff}
+button.sec{background:var(--panel);color:var(--ink)}
+button.teal{background:var(--teal)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.tries{font-size:16px;color:var(--grey)}
+.msg{font-weight:bold;font-size:17px}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)} .msg.info{color:var(--amber-d)}
+.mc label{display:inline-flex;align-items:center;gap:8px;margin:4px 18px 4px 0;font:18px var(--mono);cursor:pointer}
+.mc input{width:20px;height:20px}
+.lines{font:18px/1.2 var(--mono);border-radius:10px;overflow:hidden;border:2px solid var(--coral-l)}
+.ln{display:flex;gap:14px;padding:8px 14px;cursor:pointer;background:var(--coral-l);color:var(--coral-d);border-bottom:1px solid #fff;white-space:pre}
+.ln span.n{color:var(--grey);width:2ch;text-align:right;flex:none}
+.ln.sel{background:var(--amber);color:var(--amber-d);font-weight:bold}
+.ln.right{background:var(--ok-l);color:var(--ok)}
+.ln.wrong{background:var(--bad-l);color:var(--bad)}
+.lines.locked .ln{cursor:default}
+.fix{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.fix input{font:18px var(--mono);width:100%}
+.fix .lbl{font-weight:bold;color:var(--coral-d)}
+.arrowbtn{padding:4px 12px;font:bold 18px var(--mono);background:var(--panel);color:var(--ink)}
+textarea{width:100%;min-height:260px;font:18px/1.4 var(--mono);resize:vertical;tab-size:3}
+.brief{background:var(--amber-l);border-radius:10px;padding:12px 16px;margin:0 0 6px}
+.brief b{color:var(--amber-d)}
+.fcwrap{width:100%;overflow:hidden}
+.fc{position:relative;width:600px;height:860px;transform-origin:0 0}
+.fc svg{position:absolute;inset:0}
+.node{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font:15px var(--mono);color:var(--teal-d);font-weight:bold}
+.node select{font:14px var(--mono);padding:4px;border-width:2px;max-width:92%}
+.fl{font:bold 14px var(--sans);fill:var(--teal-d)}
+.out{font:16px/1.4 var(--mono);background:#1E2540;color:#E8ECF5;border-radius:10px;padding:12px 14px;min-height:60px;white-space:pre-wrap;margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input{font:17px var(--mono)}
+.hint{font-size:16px;color:var(--grey)}
+#result{margin-top:40px;border:3px solid var(--purple);border-radius:14px;padding:18px}
+#result h2{margin:0 0 8px;color:var(--deep)}
+#resultText{min-height:200px;font:15px/1.4 var(--mono);background:var(--lilac)}
+.teacher{display:none;margin-top:30px;border:2px dashed var(--line);border-radius:12px;padding:16px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Algorithm design and problem-solving</h1>
+  <p>Grade 9 · Unit 4 · Interactive tasks · You have 2 tries for every check</p>
+</div></header>
+
+<div class="wrap">
+  <div class="who">
+    <label>Full name<input type="text" id="name" autocomplete="off" placeholder="Aruzhan Bekova"></label>
+    <label>Class<input type="text" id="cls" autocomplete="off" placeholder="9A"></label>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <!-- ================================================= TASK 1 -->
+  <section class="task" id="task1">
+    <div class="bar"><h2>Task 1 · Trace it</h2><span class="pill">6 min</span></div>
+    <div class="body">
+      <p class="goal"><b>Goal:</b> complete the trace table for the test data <code>12, 5, 19, 19, 7</code></p>
+      <div class="grid2">
+<pre class="code">Max ← 0
+FOR Count ← 1 TO 5
+   INPUT Num
+   IF Num > Max THEN
+      Max ← Num
+   ENDIF
+NEXT Count
+OUTPUT Max</pre>
+        <table class="trace" id="t1table">
+          <tr><th>Count</th><th>Num</th><th>Max</th><th>OUTPUT</th></tr>
+        </table>
+      </div>
+      <p class="hint">Leave a Max cell empty when Max does not change.</p>
+      <div class="actions"><button id="t1check">Check table</button><span class="tries" id="t1tries"></span><span class="msg" id="t1msg"></span></div>
+
+      <h3 class="sub">Challenge</h3>
+      <p>With the data <code>-4, -9, -2, -7, -5</code>, what does the algorithm OUTPUT?</p>
+      <div class="mc" data-mc="t1c" data-opts="-2|0|-9"></div>
+      <div class="actions"><button data-mccheck="t1c">Check</button><span class="tries" id="t1ctries"></span><span class="msg" id="t1cmsg"></span></div>
+    </div>
+  </section>
+
+  <!-- ================================================= TASK 2 -->
+  <section class="task" id="task2">
+    <div class="bar"><h2>Task 2 · Bug hunt</h2><span class="pill">7 min</span></div>
+    <div class="body">
+      <p class="goal"><b>Goal:</b> find the 3 lines with errors, then correct them.</p>
+      <div class="brief"><b>The algorithm should:</b> input 10 marks, count the passes (50 or more), then output the number of passes and the average mark.</div>
+      <h3 class="sub">Step 1 · Click the 3 wrong lines</h3>
+      <div class="lines" id="t2lines"></div>
+      <div class="actions"><button id="t2check">Check lines</button><span class="tries" id="t2tries"></span><span class="msg" id="t2msg"></span></div>
+
+      <div id="t2fixbox" hidden>
+        <h3 class="sub">Step 2 · Write each corrected line</h3>
+        <p class="hint">Type <code>&lt;-</code> or use the ← button for the arrow.</p>
+        <div id="t2fixes"></div>
+        <div class="actions"><button id="t2fixcheck">Check corrections</button><span class="tries" id="t2fixtries"></span><span class="msg" id="t2fixmsg"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================= TASK 3 -->
+  <section class="task" id="task3">
+    <div class="bar"><h2>Task 3 · Build it</h2><span class="pill">9 min</span></div>
+    <div class="body">
+      <div class="brief"><b>Cinema tickets.</b> A child ticket (under 12) costs 1500 tenge. An adult ticket costs 2500 tenge. Input the ages of a group one by one until -1 is entered, then output the total cost.</div>
+
+      <h3 class="sub">A · Pseudocode</h3>
+      <p class="hint">Use ←, WHILE … DO … ENDWHILE and IF … THEN / ELSE / ENDIF. Your teacher marks this part.</p>
+      <div class="row"><button class="arrowbtn" data-arrow="t3pseudo">←</button></div>
+      <textarea id="t3pseudo" spellcheck="false" placeholder="Total ← 0"></textarea>
+
+      <h3 class="sub">B · Complete the flowchart</h3>
+      <p class="hint">Choose the right step for every empty shape.</p>
+      <div class="fcwrap" id="fcwrap"><div class="fc" id="fc"></div></div>
+      <div class="actions"><button id="flowcheck">Check flowchart</button><span class="tries" id="flowtries"></span><span class="msg" id="flowmsg"></span></div>
+
+      <h3 class="sub">C · Python</h3>
+      <textarea id="t3py" spellcheck="false" placeholder="total = 0"></textarea>
+      <div class="row" style="margin-top:10px">
+        <span class="hint">Inputs to try:</span>
+        <input type="text" id="pyinputs" value="10, 30, -1" style="width:200px">
+        <button class="sec" id="pyrun">▶ Run</button>
+      </div>
+      <div class="out" id="pyout">Python output appears here.</div>
+      <div class="actions"><button id="pycheck">Check with test data</button><span class="tries" id="pytries"></span><span class="msg" id="pymsg"></span></div>
+      <p class="hint">The check runs your program with the ages 10, 30, 8, -1. The right output is the total cost.</p>
+    </div>
+  </section>
+
+  <!-- ================================================= TASK 4 -->
+  <section class="task" id="task4">
+    <div class="bar"><h2>Task 4 · Amend it</h2><span class="pill">3 min</span></div>
+    <div class="body">
+      <div class="brief"><b>Change your Task 3 algorithm so that it also:</b><br>
+        A&nbsp; counts how many people are in the group<br>
+        B&nbsp; gives 10% off the total if there are more than 5 people<br>
+        C&nbsp; outputs the number of people and the total cost</div>
+      <h3 class="sub">Amended pseudocode</h3>
+      <p class="hint">Mark every new line with the comment <code>// new</code>. Your teacher marks this part.</p>
+      <div class="row"><button class="arrowbtn" data-arrow="t4pseudo">←</button><button class="sec" id="copyT3">Copy my Task 3 pseudocode here</button></div>
+      <textarea id="t4pseudo" spellcheck="false"></textarea>
+
+      <h3 class="sub">Test your algorithm</h3>
+      <p>1. Six adults: <code>30, 30, 30, 30, 30, 30, -1</code>. What is the total?</p>
+      <div class="mc" data-mc="t4a" data-opts="15000|13500|12000"></div>
+      <div class="actions"><button data-mccheck="t4a">Check</button><span class="tries" id="t4atries"></span><span class="msg" id="t4amsg"></span></div>
+      <p>2. Ages <code>10, 30, -1</code>. What is the total?</p>
+      <div class="mc" data-mc="t4b" data-opts="3600|4000|5000"></div>
+      <div class="actions"><button data-mccheck="t4b">Check</button><span class="tries" id="t4btries"></span><span class="msg" id="t4bmsg"></span></div>
+    </div>
+  </section>
+
+  <!-- ================================================= RESULT -->
+  <section id="result">
+    <h2>Finish</h2>
+    <p>When you are done, get your result, copy it and paste it into the EduPage homework.</p>
+    <div class="actions"><button class="teal" id="finish">Get my result</button><span class="msg" id="finmsg"></span></div>
+    <div id="resultBox" hidden>
+      <textarea id="resultText" readonly></textarea>
+      <div class="actions"><button id="copyRes">Copy result</button><span class="msg" id="copymsg"></span></div>
+    </div>
+  </section>
+
+  <section class="teacher" id="teacher">
+    <h2>Teacher · check a result</h2>
+    <p class="hint">Paste a student's result. The code shows whether the score lines were changed.</p>
+    <textarea id="verifyIn" style="min-height:160px"></textarea>
+    <div class="actions"><button id="verifyBtn">Verify</button><span class="msg" id="verifyMsg"></span></div>
+  </section>
+</div>
+
+<script>
+(function () {
+"use strict";
+// Answers are stored encoded so they are not readable at a glance.
+var KEY = JSON.parse(decodeURIComponent(escape(atob("eyJ0MSI6IHsiY291bnQiOiBbIjEiLCAiMiIsICIzIiwgIjQiLCAiNSJdLCAibnVtIjogWyIxMiIsICI1IiwgIjE5IiwgIjE5IiwgIjciXSwgIm1heCI6IFtbIjEyIl0sIFsiIiwgIjEyIl0sIFsiMTkiXSwgWyIiLCAiMTkiXSwgWyIiLCAiMTkiXV0sICJvdXQiOiAiMTkifSwgIm1jIjogeyJ0MWMiOiAiMCIsICJ0NGEiOiAiMTM1MDAiLCAidDRiIjogIjQwMDAifSwgInQyIjogWzIsIDUsIDZdLCAidDJmaXgiOiB7IjIiOiBbIlBBU1NDT1VOVDwtMCJdLCAiNSI6IFsiVE9UQUw8LVRPVEFMK01BUksiLCAiVE9UQUw8LU1BUksrVE9UQUwiXSwgIjYiOiBbIklGTUFSSz49NTBUSEVOIiwgIklGTUFSSz40OVRIRU4iLCAiSUY1MDw9TUFSS1RIRU4iXX0sICJ0MnNob3ciOiB7IjIiOiAiUGFzc0NvdW50IOKGkCAwIiwgIjUiOiAiVG90YWwg4oaQIFRvdGFsICsgTWFyayIsICI2IjogIklGIE1hcmsgPj0gNTAgVEhFTiJ9LCAiZmxvdyI6IHsiQSI6ICJJTlBVVCBBZ2UiLCAiQiI6ICJBZ2UgPD4gLTEgPyIsICJDIjogIkFnZSA8IDEyID8iLCAiRCI6ICJUb3RhbCDihpAgVG90YWwgKyAxNTAwIiwgIkUiOiAiVG90YWwg4oaQIFRvdGFsICsgMjUwMCIsICJGIjogIk9VVFBVVCBUb3RhbCJ9LCAicHkiOiAiNTUwMCJ9"))));
+var STORE = "qts-alg-g9-v1", MAX_TRIES = 2;
+var $ = function (id) { return document.getElementById(id); };
+
+// ---------------------------------------------------------------- state
+var S = {
+  name: "", cls: "", t1: {cells: {}, tries: 0, done: false, score: 0, marks: {}},
+  mc: {}, t2: {sel: [], tries: 0, done: false, score: 0},
+  t2fix: {vals: {}, tries: 0, done: false, score: 0, marks: {}},
+  flow: {vals: {}, tries: 0, done: false, score: 0, marks: {}},
+  py: {tries: 0, done: false, score: 0},
+  text: {t3pseudo: "", t3py: "", t4pseudo: ""}
+};
+try { var saved = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (saved) S = Object.assign(S, saved); } catch (e) {}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+
+function triesText(st) {
+  if (st.done) return "";
+  var left = MAX_TRIES - st.tries;
+  return left + (left === 1 ? " try left" : " tries left");
+}
+function say(id, text, kind) { var m = $(id); m.textContent = text; m.className = "msg " + (kind || ""); }
+function arrowify(s) { return s.replace(/<-/g, "←"); }
+function norm(s) { return String(s).toUpperCase().replace(/←/g, "<-").replace(/\s+/g, ""); }
+
+// ---------------------------------------------------------------- name
+["name", "cls"].forEach(function (id) {
+  $(id).value = S[id] || "";
+  $(id).addEventListener("input", function () { S[id] = $(id).value.trim(); save(); });
+});
+
+// ---------------------------------------------------------------- Task 1
+var T1 = $("t1table"), cols = ["count", "num", "max"];
+(function buildTrace() {
+  var r0 = T1.insertRow(); r0.innerHTML =
+    '<td class="fixed"></td><td class="fixed"></td><td class="fixed">0</td><td class="fixed"></td>';
+  for (var i = 0; i < 5; i++) {
+    var tr = T1.insertRow(), html = "";
+    cols.forEach(function (c) { html += '<td><input type="text" data-cell="' + c + i + '" inputmode="numeric"></td>'; });
+    tr.innerHTML = html + '<td class="fixed"></td>';
+  }
+  var last = T1.insertRow();
+  last.innerHTML = '<td class="fixed"></td><td class="fixed"></td><td class="fixed"></td>' +
+                   '<td><input type="text" data-cell="out" inputmode="numeric"></td>';
+})();
+var cells = T1.querySelectorAll("input[data-cell]");
+cells.forEach(function (inp) {
+  var k = inp.dataset.cell; inp.value = S.t1.cells[k] || "";
+  inp.addEventListener("input", function () { S.t1.cells[k] = inp.value.trim(); save(); });
+});
+function t1Expected(k) {
+  if (k === "out") return [KEY.t1.out];
+  var c = k.replace(/\d/, ""), i = +k.slice(-1);
+  return c === "max" ? KEY.t1.max[i] : [KEY.t1[c][i]];
+}
+function paintT1() {
+  cells.forEach(function (inp) {
+    var k = inp.dataset.cell, m = S.t1.marks[k];
+    inp.parentNode.className = m === true ? "okc" : m === false ? "badc" : "";
+    inp.className = m === true ? "okc" : m === false ? "badc" : "";
+    if (S.t1.done) {
+      inp.disabled = true;
+      if (m === false) { inp.value = t1Expected(k)[0] || "—"; inp.className = "revealed"; inp.parentNode.className = "revealed"; }
+    }
+  });
+  $("t1check").disabled = S.t1.done;
+  $("t1tries").textContent = triesText(S.t1);
+}
+$("t1check").onclick = function () {
+  var right = 0;
+  cells.forEach(function (inp) {
+    var k = inp.dataset.cell, ok = t1Expected(k).indexOf(inp.value.trim()) >= 0;
+    S.t1.marks[k] = ok; if (ok) right++;
+  });
+  S.t1.tries++; S.t1.score = right;
+  if (right === cells.length) { S.t1.done = true; say("t1msg", "All correct!", "ok"); }
+  else if (S.t1.tries >= MAX_TRIES) { S.t1.done = true; say("t1msg", right + "/" + cells.length + " correct. The right values are shown in yellow.", "info"); }
+  else say("t1msg", right + "/" + cells.length + " correct. Fix the red cells and check again.", "bad");
+  save(); paintT1(); chips();
+};
+
+// ---------------------------------------------------------------- multiple choice
+var MC_FEEDBACK = {
+  t1c: "Max starts at 0 and no number is bigger than 0, so it outputs 0 — a logic error (the right answer is -2).",
+  t4a: "6 × 2500 = 15000, then 10% off: 15000 × 0.9 = 13500.",
+  t4b: "Only 2 people, so no discount: 1500 + 2500 = 4000."
+};
+document.querySelectorAll("[data-mc]").forEach(function (box) {
+  var id = box.dataset.mc;
+  S.mc[id] = S.mc[id] || {val: "", tries: 0, done: false, score: 0};
+  box.innerHTML = box.dataset.opts.split("|").map(function (o) {
+    return '<label><input type="radio" name="' + id + '" value="' + o + '">' + o + '</label>';
+  }).join("");
+  box.querySelectorAll("input").forEach(function (r) {
+    if (r.value === S.mc[id].val) r.checked = true;
+    r.addEventListener("change", function () { S.mc[id].val = r.value; save(); });
+  });
+});
+function paintMC(id) {
+  var st = S.mc[id];
+  document.querySelectorAll('input[name="' + id + '"]').forEach(function (r) { r.disabled = st.done; });
+  document.querySelector('[data-mccheck="' + id + '"]').disabled = st.done;
+  $(id + "tries").textContent = triesText(st);
+}
+document.querySelectorAll("[data-mccheck]").forEach(function (btn) {
+  var id = btn.dataset.mccheck;
+  btn.onclick = function () {
+    var st = S.mc[id];
+    if (!st.val) { say(id + "msg", "Choose an answer first.", "bad"); return; }
+    st.tries++;
+    if (st.val === KEY.mc[id]) { st.done = true; st.score = 1; say(id + "msg", "Correct! " + MC_FEEDBACK[id], "ok"); }
+    else if (st.tries >= MAX_TRIES) { st.done = true; st.score = 0; say(id + "msg", "Not quite. Answer: " + KEY.mc[id] + ". " + MC_FEEDBACK[id], "info"); }
+    else say(id + "msg", "Not quite — think again.", "bad");
+    save(); paintMC(id); chips();
+  };
+});
+
+// ---------------------------------------------------------------- Task 2
+var T2 = ["Total ← 0", "PassCount ← 1", "FOR Count ← 1 TO 10", "   INPUT Mark",
+          "   Total ← Total + Count", "   IF Mark > 50 THEN", "      PassCount ← PassCount + 1",
+          "   ENDIF", "NEXT Count", "Average ← Total / 10", "OUTPUT PassCount, Average"];
+var linesBox = $("t2lines");
+T2.forEach(function (t, i) {
+  var d = document.createElement("div"); d.className = "ln"; d.dataset.n = i + 1;
+  d.innerHTML = '<span class="n">' + (i + 1) + "</span><span></span>";
+  d.lastChild.textContent = t;
+  d.onclick = function () {
+    if (S.t2.done) return;
+    var n = i + 1, at = S.t2.sel.indexOf(n);
+    if (at >= 0) S.t2.sel.splice(at, 1);
+    else if (S.t2.sel.length < 3) S.t2.sel.push(n);
+    else { say("t2msg", "You can choose only 3 lines. Click one to unselect it.", "bad"); return; }
+    save(); paintT2();
+  };
+  linesBox.appendChild(d);
+});
+function paintT2() {
+  linesBox.classList.toggle("locked", S.t2.done);
+  linesBox.querySelectorAll(".ln").forEach(function (d) {
+    var n = +d.dataset.n, sel = S.t2.sel.indexOf(n) >= 0, bad = KEY.t2.indexOf(n) >= 0;
+    d.className = "ln" + (S.t2.done ? (bad ? " right" : sel ? " wrong" : "") : sel ? " sel" : "");
+  });
+  $("t2check").disabled = S.t2.done;
+  $("t2tries").textContent = triesText(S.t2);
+  $("t2fixbox").hidden = !S.t2.done;
+  if (S.t2.done) buildFixes();
+}
+$("t2check").onclick = function () {
+  if (S.t2.sel.length !== 3) { say("t2msg", "Choose exactly 3 lines first.", "bad"); return; }
+  var right = S.t2.sel.filter(function (n) { return KEY.t2.indexOf(n) >= 0; }).length;
+  S.t2.tries++; S.t2.score = right;
+  if (right === 3) { S.t2.done = true; say("t2msg", "Correct: lines 2, 5 and 6. Now correct them.", "ok"); }
+  else if (S.t2.tries >= MAX_TRIES) { S.t2.done = true; say("t2msg", right + "/3. The wrong lines are shown in green: 2, 5 and 6.", "info"); }
+  else say("t2msg", right + "/3 lines are right. Check start values, > or >=, and which variable is added.", "bad");
+  save(); paintT2(); chips();
+};
+var fixesBuilt = false;
+function buildFixes() {
+  if (fixesBuilt) return; fixesBuilt = true;
+  KEY.t2.forEach(function (n) {
+    var row = document.createElement("div"); row.className = "fix";
+    row.innerHTML = '<span class="lbl">Line ' + n + '</span><div class="row" style="flex-wrap:nowrap">' +
+      '<input type="text" data-fix="' + n + '" spellcheck="false" autocomplete="off">' +
+      '<button class="arrowbtn" data-arrowfix="' + n + '">←</button></div>';
+    $("t2fixes").appendChild(row);
+    var inp = row.querySelector("input");
+    inp.placeholder = T2[n - 1].trim();
+    inp.value = S.t2fix.vals[n] || "";
+    inp.addEventListener("input", function () {
+      var p = inp.selectionStart, v = arrowify(inp.value);
+      if (v !== inp.value) { inp.value = v; inp.setSelectionRange(p - 1, p - 1); }
+      S.t2fix.vals[n] = inp.value; save();
+    });
+    row.querySelector("button").onclick = function () { insertAt(inp, "←"); S.t2fix.vals[n] = inp.value; save(); };
+  });
+  paintFix();
+}
+function paintFix() {
+  document.querySelectorAll("[data-fix]").forEach(function (inp) {
+    var m = S.t2fix.marks[inp.dataset.fix];
+    inp.className = m === true ? "okc" : m === false ? "badc" : "";
+    if (S.t2fix.done) {
+      inp.disabled = true;
+      if (m === false) { inp.value = KEY.t2show[inp.dataset.fix]; inp.className = "revealed"; }
+    }
+  });
+  $("t2fixcheck").disabled = S.t2fix.done;
+  $("t2fixtries").textContent = triesText(S.t2fix);
+}
+$("t2fixcheck").onclick = function () {
+  var right = 0;
+  KEY.t2.forEach(function (n) {
+    var ok = KEY.t2fix[n].indexOf(norm(S.t2fix.vals[n] || "")) >= 0;
+    S.t2fix.marks[n] = ok; if (ok) right++;
+  });
+  S.t2fix.tries++; S.t2fix.score = right;
+  if (right === 3) { S.t2fix.done = true; say("t2fixmsg", "All three corrections are right!", "ok"); }
+  else if (S.t2fix.tries >= MAX_TRIES) { S.t2fix.done = true; say("t2fixmsg", right + "/3. The right lines are shown in yellow.", "info"); }
+  else say("t2fixmsg", right + "/3 right. Fix the red ones and check again.", "bad");
+  save(); paintFix(); chips();
+};
+
+// ---------------------------------------------------------------- text areas
+function insertAt(el, s) {
+  var a = el.selectionStart, b = el.selectionEnd;
+  el.value = el.value.slice(0, a) + s + el.value.slice(b);
+  el.focus(); el.setSelectionRange(a + s.length, a + s.length);
+}
+["t3pseudo", "t3py", "t4pseudo"].forEach(function (id) {
+  var el = $(id); el.value = S.text[id] || "";
+  el.addEventListener("input", function () {
+    if (id !== "t3py") {
+      var p = el.selectionStart, v = arrowify(el.value);
+      if (v !== el.value) { el.value = v; el.setSelectionRange(p - 1, p - 1); }
+    }
+    S.text[id] = el.value; save();
+  });
+  el.addEventListener("keydown", function (e) {
+    if (e.key === "Tab") { e.preventDefault(); insertAt(el, id === "t3py" ? "    " : "   "); S.text[id] = el.value; save(); }
+  });
+});
+document.querySelectorAll("[data-arrow]").forEach(function (b) {
+  b.onclick = function () { var el = $(b.dataset.arrow); insertAt(el, "←"); S.text[el.id] = el.value; save(); };
+});
+$("copyT3").onclick = function () {
+  if ($("t4pseudo").value.trim() && !confirm("Replace what you wrote in Task 4?")) return;
+  $("t4pseudo").value = $("t3pseudo").value; S.text.t4pseudo = $("t4pseudo").value; save();
+};
+
+// ---------------------------------------------------------------- Task 3 flowchart
+var OPTS = ["INPUT Age", "OUTPUT Total", "Age <> -1 ?", "Age < 12 ?", "Total ← Total + 1500", "Total ← Total + 2500"];
+var NODES = [
+  {k: "start", t: "START", x: 250, y: 10, w: 100, h: 40, s: "term"},
+  {k: "p0", t: "Total ← 0", x: 200, y: 80, w: 200, h: 46, s: "proc"},
+  {k: "A", x: 180, y: 156, w: 240, h: 50, s: "io"},
+  {k: "B", x: 170, y: 237, w: 260, h: 96, s: "dec"},
+  {k: "C", x: 170, y: 377, w: 260, h: 96, s: "dec"},
+  {k: "D", x: 20, y: 500, w: 230, h: 50, s: "proc"},
+  {k: "E", x: 350, y: 500, w: 230, h: 50, s: "proc"},
+  {k: "in2", t: "INPUT Age", x: 190, y: 600, w: 220, h: 50, s: "io"},
+  {k: "F", x: 180, y: 720, w: 240, h: 50, s: "io"},
+  {k: "stop", t: "STOP", x: 250, y: 800, w: 100, h: 40, s: "term"}
+];
+(function buildFlow() {
+  var svg = '<svg viewBox="0 0 600 860" width="600" height="860" aria-hidden="true">' +
+    '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">' +
+    '<path d="M0,0 L10,5 L0,10 z" fill="#1D9E75"/></marker></defs><g fill="#E1F5EE" stroke="#1D9E75" stroke-width="2.5">';
+  NODES.forEach(function (n) {
+    var x = n.x, y = n.y, w = n.w, h = n.h;
+    if (n.s === "term") svg += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + h / 2 + '"/>';
+    if (n.s === "proc") svg += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>';
+    if (n.s === "io") svg += '<polygon points="' + (x + 18) + ',' + y + ' ' + (x + w) + ',' + y + ' ' + (x + w - 18) + ',' + (y + h) + ' ' + x + ',' + (y + h) + '"/>';
+    if (n.s === "dec") svg += '<polygon points="' + (x + w / 2) + ',' + y + ' ' + (x + w) + ',' + (y + h / 2) + ' ' + (x + w / 2) + ',' + (y + h) + ' ' + x + ',' + (y + h / 2) + '"/>';
+  });
+  svg += '</g><g stroke="#1D9E75" stroke-width="2.5" fill="none">';
+  var A = function (pts, head) {
+    svg += '<polyline points="' + pts + '"' + (head === false ? "" : ' marker-end="url(#ah)"') + '/>';
+  };
+  A("300,50 300,78"); A("300,126 300,154"); A("300,206 300,235");
+  A("300,333 300,375");                              // B yes
+  A("170,425 135,425 135,498");                      // C yes
+  A("430,425 465,425 465,498");                      // C no
+  A("135,550 135,575", false); A("465,550 465,575", false); A("135,575 465,575", false);
+  A("300,575 300,598");
+  A("190,625 10,625 10,285 168,285");                // loop back to B
+  A("430,285 590,285 590,745 418,745");              // B no -> OUTPUT
+  A("300,770 300,798");
+  svg += '</g><text class="fl" x="308" y="358">Yes</text><text class="fl" x="440" y="276">No</text>' +
+         '<text class="fl" x="128" y="416">Yes</text><text class="fl" x="446" y="416">No</text></svg>';
+  var html = svg;
+  NODES.forEach(function (n) {
+    var inner = n.t ? n.t : '<select data-flow="' + n.k + '"><option value="">— choose —</option>' +
+      OPTS.map(function (o) { return '<option>' + o + '</option>'; }).join("") + "</select>";
+    html += '<div class="node" style="left:' + n.x + 'px;top:' + n.y + 'px;width:' + n.w + 'px;height:' + n.h + 'px">' + inner + "</div>";
+  });
+  $("fc").innerHTML = html;
+  $("fc").querySelectorAll("select").forEach(function (sel) {
+    sel.value = S.flow.vals[sel.dataset.flow] || "";
+    sel.addEventListener("change", function () { S.flow.vals[sel.dataset.flow] = sel.value; save(); });
+  });
+})();
+function fitFlow() {
+  var w = $("fcwrap").clientWidth, sc = Math.min(1, w / 600);
+  $("fc").style.transform = "scale(" + sc + ")"; $("fcwrap").style.height = (860 * sc) + "px";
+}
+window.addEventListener("resize", fitFlow); fitFlow();
+function paintFlow() {
+  $("fc").querySelectorAll("select").forEach(function (sel) {
+    var m = S.flow.marks[sel.dataset.flow];
+    sel.className = m === true ? "okc" : m === false ? "badc" : "";
+    if (S.flow.done) {
+      sel.disabled = true;
+      if (m === false) { sel.value = KEY.flow[sel.dataset.flow]; sel.className = "revealed"; }
+    }
+  });
+  $("flowcheck").disabled = S.flow.done;
+  $("flowtries").textContent = triesText(S.flow);
+}
+$("flowcheck").onclick = function () {
+  var right = 0, sels = $("fc").querySelectorAll("select");
+  sels.forEach(function (sel) {
+    var ok = sel.value === KEY.flow[sel.dataset.flow];
+    S.flow.marks[sel.dataset.flow] = ok; if (ok) right++;
+  });
+  S.flow.tries++; S.flow.score = right;
+  if (right === sels.length) { S.flow.done = true; say("flowmsg", "Flowchart complete!", "ok"); }
+  else if (S.flow.tries >= MAX_TRIES) { S.flow.done = true; say("flowmsg", right + "/6. The right steps are shown in yellow.", "info"); }
+  else say("flowmsg", right + "/6 right. Fix the red shapes and check again.", "bad");
+  save(); paintFlow(); chips();
+};
+
+// ---------------------------------------------------------------- Task 3 Python (Pyodide in a worker)
+var PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js";
+var worker = null, ready = false, pending = null, timer = null;
+function startWorker() {
+  ready = false;
+  var src = "importScripts('" + PYODIDE + "');" +
+    "var py; var boot = loadPyodide().then(function(p){py=p; postMessage({type:'ready'});});" +
+    "onmessage = async function(e){ await boot; var q = e.data.inputs.slice(), out = '';" +
+    "py.setStdout({batched:function(s){out+=s+'\\n';}}); py.setStderr({batched:function(s){out+=s+'\\n';}});" +
+    "py.setStdin({stdin:function(){ return q.length ? q.shift() : undefined; }});" +
+    "try { await py.runPythonAsync(e.data.code); postMessage({type:'done', out:out}); }" +
+    "catch(err){ var m = String(err.message||err).trim().split('\\n'); postMessage({type:'done', out: out + m.slice(-1)[0], error:true}); } };";
+  worker = new Worker(URL.createObjectURL(new Blob([src], {type: "text/javascript"})));
+  worker.onmessage = function (e) {
+    if (e.data.type === "ready") { ready = true; if (pending) { var p = pending; pending = null; send(p); } return; }
+    clearTimeout(timer); var cb = worker._cb; worker._cb = null; if (cb) cb(e.data);
+  };
+}
+function send(job) {
+  worker._cb = job.cb; worker.postMessage({code: job.code, inputs: job.inputs});
+  timer = setTimeout(function () {
+    worker.terminate(); startWorker();
+    job.cb({out: "Stopped: the program ran for too long. Is there an endless loop? (Does the loop INPUT the next age?)", error: true, timeout: true});
+  }, 6000);
+}
+function runPy(code, inputs, cb) {
+  if (!worker) startWorker();
+  var job = {code: code, inputs: inputs, cb: cb};
+  if (!ready) { $("pyout").textContent = "Loading Python… (the first time takes about 10–20 seconds)"; pending = job; }
+  else send(job);
+}
+function parseInputs(s) { return s.split(/[,\n]/).map(function (x) { return x.trim(); }).filter(Boolean); }
+$("pyrun").onclick = function () {
+  var code = $("t3py").value;
+  if (!code.trim()) { $("pyout").textContent = "Write your program first."; return; }
+  $("pyrun").disabled = true; $("pyout").textContent = "Running…";
+  runPy(code, parseInputs($("pyinputs").value), function (r) {
+    $("pyrun").disabled = false; $("pyout").textContent = r.out.trim() || "(no output)";
+  });
+};
+function paintPy() { $("pycheck").disabled = S.py.done; $("pytries").textContent = triesText(S.py); }
+$("pycheck").onclick = function () {
+  var code = $("t3py").value;
+  if (!code.trim()) { say("pymsg", "Write your program first.", "bad"); return; }
+  $("pycheck").disabled = true; say("pymsg", "Testing with 10, 30, 8, -1…", "info");
+  runPy(code, ["10", "30", "8", "-1"], function (r) {
+    $("pyout").textContent = r.out.trim() || "(no output)";
+    var ok = !r.error && new RegExp("(^|\\D)" + KEY.py + "(\\.0)?(\\D|$)").test(r.out);
+    S.py.tries++;
+    if (ok) { S.py.done = true; S.py.score = 2; say("pymsg", "Test passed: 5500!", "ok"); }
+    else if (S.py.tries >= MAX_TRIES) { S.py.done = true; S.py.score = 0; say("pymsg", "Test not passed. The right output is 5500 (1500 + 2500 + 1500).", "info"); }
+    else say("pymsg", r.error ? "Your program stopped with an error. Fix it and check again." : "The output is not 5500 yet. Check the prices and the loop.", "bad");
+    save(); paintPy(); chips();
+  });
+};
+
+// ---------------------------------------------------------------- progress chips
+function chips() {
+  var mc = function (k) { return S.mc[k] && S.mc[k].done; };
+  var parts = [["Task 1", S.t1.done && mc("t1c")], ["Task 2", S.t2.done && S.t2fix.done],
+               ["Task 3", S.flow.done && S.py.done && S.text.t3pseudo.trim() !== ""],
+               ["Task 4", mc("t4a") && mc("t4b") && S.text.t4pseudo.trim() !== ""]];
+  $("chips").innerHTML = parts.map(function (p) {
+    return '<span class="chip' + (p[1] ? " done" : "") + '">' + (p[1] ? "✓ " : "") + p[0] + "</span>";
+  }).join("");
+}
+document.addEventListener("input", function (e) { if (e.target.tagName === "TEXTAREA") chips(); });
+
+// ---------------------------------------------------------------- result
+function code4(s) {
+  var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return ("000" + ((h ^ 0x5A17) >>> 0).toString(16).toUpperCase()).slice(-4);
+}
+function part(label, st, max) {
+  return label + ": " + (st && st.tries ? st.score + "/" + max + " (tries " + st.tries + ")" : "not done");
+}
+function summary() {
+  var mc = function (k) { return S.mc[k]; }, d = new Date();
+  var when = ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + d.getFullYear() +
+             " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  var auto = S.t1.score + (mc("t1c").score || 0) + S.t2.score + S.t2fix.score + S.flow.score + S.py.score +
+             (mc("t4a").score || 0) + (mc("t4b").score || 0);
+  return [
+    "Name: " + S.name + " | Class: " + S.cls + " | " + when,
+    "T1 " + part("trace table", S.t1, 16) + " | " + part("challenge", mc("t1c"), 1),
+    "T2 " + part("error lines", S.t2, 3) + " | " + part("corrections", S.t2fix, 3),
+    "T3 " + part("flowchart", S.flow, 6) + " | " + part("python test", S.py, 2),
+    "T4 " + part("test 1", mc("t4a"), 1) + " | " + part("test 2", mc("t4b"), 1),
+    "AUTO TOTAL: " + auto + "/33"
+  ];
+}
+$("finish").onclick = function () {
+  if (!S.name || !S.cls) { say("finmsg", "Write your full name and class at the top first.", "bad"); $("name").focus(); return; }
+  var lines = summary(), block = (function (t) { return t.trim() ? t.replace(/\s+$/, "") : "(empty)"; });
+  var text = ["QTS Grade 9 · Algorithm design · interactive tasks"].concat(lines, ["CODE: " + code4(lines.join("\n"))],
+    ["", "=== T2 corrections ===",
+     KEY.t2.map(function (n) { return "Line " + n + ": " + (S.t2fix.vals[n] || "(empty)"); }).join("\n"),
+     "", "=== T3 pseudocode ===", block(S.text.t3pseudo),
+     "", "=== T3 python ===", block(S.text.t3py),
+     "", "=== T4 pseudocode ===", block(S.text.t4pseudo)]).join("\n");
+  $("resultText").value = text; $("resultBox").hidden = false;
+  var missing = lines.join(" ").indexOf("not done") >= 0;
+  say("finmsg", missing ? "Some checks are not done yet — you can still finish them and get a new result." : "Done! Copy your result.", missing ? "info" : "ok");
+  $("resultBox").scrollIntoView({behavior: "smooth", block: "center"});
+};
+$("copyRes").onclick = function () {
+  var t = $("resultText"); t.select();
+  var done = function () { say("copymsg", "Copied. Paste it into the EduPage homework.", "ok"); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(done, function () { document.execCommand("copy"); done(); });
+  else { document.execCommand("copy"); done(); }
+};
+
+// ---------------------------------------------------------------- teacher verify (open the page with #teacher)
+if (location.hash === "#teacher") {
+  $("teacher").style.display = "block";
+  $("verifyBtn").onclick = function () {
+    var l = $("verifyIn").value.replace(/\r/g, "").split("\n").map(function (s) { return s.trim(); });
+    var i = l.findIndex(function (s) { return s.indexOf("Name: ") === 0; });
+    var c = l.findIndex(function (s) { return s.indexOf("CODE: ") === 0; });
+    if (i < 0 || c < 0) { say("verifyMsg", "No result found in the text.", "bad"); return; }
+    var ok = code4(l.slice(i, c).join("\n")) === l[c].slice(6);
+    say("verifyMsg", ok ? "Code matches: the score lines were not changed." : "Code does NOT match: the score lines were edited.", ok ? "ok" : "bad");
+  };
+}
+
+// ---------------------------------------------------------------- first paint
+paintT1(); Object.keys(S.mc).forEach(paintMC); paintT2(); paintFlow(); paintPy(); chips();
+if (S.t2fix.tries) paintFix();
+})();
+</script>
+</body>
+</html>
