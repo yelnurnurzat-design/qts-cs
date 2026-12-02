@@ -149,7 +149,7 @@ OUTPUT Max</pre>
 
   <!-- ================================================= TASK 3 -->
   <section class="task" id="task3">
-    <div class="bar"><h2>Task 3 · Build it</h2><span class="pill">9 min</span></div>
+    <div class="bar"><h2>Task 3 · Build it</h2><span class="pill">12 min</span></div>
     <div class="body">
       <div class="brief"><b>Cinema tickets.</b> A child ticket (under 12) costs 1500 tenge. An adult ticket costs 2500 tenge. Input the ages of a group one by one until -1 is entered, then output the total cost.</div>
 
@@ -163,39 +163,6 @@ OUTPUT Max</pre>
       <div class="fcwrap" id="fcwrap"><div class="fc" id="fc"></div></div>
       <div class="actions"><button id="flowcheck">Check flowchart</button><span class="tries" id="flowtries"></span><span class="msg" id="flowmsg"></span></div>
 
-      <h3 class="sub">C · Python</h3>
-      <textarea id="t3py" spellcheck="false" placeholder="total = 0"></textarea>
-      <div class="row" style="margin-top:10px">
-        <span class="hint">Inputs to try:</span>
-        <input type="text" id="pyinputs" value="10, 30, -1" style="width:200px">
-        <button class="sec" id="pyrun">▶ Run</button>
-      </div>
-      <div class="out" id="pyout">Python output appears here.</div>
-      <div class="actions"><button id="pycheck">Check with test data</button><span class="tries" id="pytries"></span><span class="msg" id="pymsg"></span></div>
-      <p class="hint">The check runs your program with the ages 10, 30, 8, -1. The right output is the total cost.</p>
-    </div>
-  </section>
-
-  <!-- ================================================= TASK 4 -->
-  <section class="task" id="task4">
-    <div class="bar"><h2>Task 4 · Amend it</h2><span class="pill">3 min</span></div>
-    <div class="body">
-      <div class="brief"><b>Change your Task 3 algorithm so that it also:</b><br>
-        A&nbsp; counts how many people are in the group<br>
-        B&nbsp; gives 10% off the total if there are more than 5 people<br>
-        C&nbsp; outputs the number of people and the total cost</div>
-      <h3 class="sub">Amended pseudocode</h3>
-      <p class="hint">Mark every new line with the comment <code>// new</code>. Your teacher marks this part.</p>
-      <div class="row"><button class="arrowbtn" data-arrow="t4pseudo">←</button><button class="sec" id="copyT3">Copy my Task 3 pseudocode here</button></div>
-      <textarea id="t4pseudo" spellcheck="false"></textarea>
-
-      <h3 class="sub">Test your algorithm</h3>
-      <p>1. Six adults: <code>30, 30, 30, 30, 30, 30, -1</code>. What is the total?</p>
-      <div class="mc" data-mc="t4a" data-opts="15000|13500|12000"></div>
-      <div class="actions"><button data-mccheck="t4a">Check</button><span class="tries" id="t4atries"></span><span class="msg" id="t4amsg"></span></div>
-      <p>2. Ages <code>10, 30, -1</code>. What is the total?</p>
-      <div class="mc" data-mc="t4b" data-opts="3600|4000|5000"></div>
-      <div class="actions"><button data-mccheck="t4b">Check</button><span class="tries" id="t4btries"></span><span class="msg" id="t4bmsg"></span></div>
     </div>
   </section>
 
@@ -222,8 +189,8 @@ OUTPUT Max</pre>
 (function () {
 "use strict";
 // Answers are stored encoded so they are not readable at a glance.
-var KEY = JSON.parse(decodeURIComponent(escape(atob("eyJ0MSI6IHsiY291bnQiOiBbIjEiLCAiMiIsICIzIiwgIjQiLCAiNSJdLCAibnVtIjogWyIxMiIsICI1IiwgIjE5IiwgIjE5IiwgIjciXSwgIm1heCI6IFtbIjEyIl0sIFsiIiwgIjEyIl0sIFsiMTkiXSwgWyIiLCAiMTkiXSwgWyIiLCAiMTkiXV0sICJvdXQiOiAiMTkifSwgIm1jIjogeyJ0MWMiOiAiMCIsICJ0NGEiOiAiMTM1MDAiLCAidDRiIjogIjQwMDAifSwgInQyIjogWzIsIDUsIDZdLCAidDJmaXgiOiB7IjIiOiBbIlBBU1NDT1VOVDwtMCJdLCAiNSI6IFsiVE9UQUw8LVRPVEFMK01BUksiLCAiVE9UQUw8LU1BUksrVE9UQUwiXSwgIjYiOiBbIklGTUFSSz49NTBUSEVOIiwgIklGTUFSSz40OVRIRU4iLCAiSUY1MDw9TUFSS1RIRU4iXX0sICJ0MnNob3ciOiB7IjIiOiAiUGFzc0NvdW50IOKGkCAwIiwgIjUiOiAiVG90YWwg4oaQIFRvdGFsICsgTWFyayIsICI2IjogIklGIE1hcmsgPj0gNTAgVEhFTiJ9LCAiZmxvdyI6IHsiQSI6ICJJTlBVVCBBZ2UiLCAiQiI6ICJBZ2UgPD4gLTEgPyIsICJDIjogIkFnZSA8IDEyID8iLCAiRCI6ICJUb3RhbCDihpAgVG90YWwgKyAxNTAwIiwgIkUiOiAiVG90YWwg4oaQIFRvdGFsICsgMjUwMCIsICJGIjogIk9VVFBVVCBUb3RhbCJ9LCAicHkiOiAiNTUwMCJ9"))));
-var STORE = "qts-alg-g9-v1", MAX_TRIES = 2;
+var KEY = JSON.parse(decodeURIComponent(escape(atob("eyJ0MSI6IHsiY291bnQiOiBbIjEiLCAiMiIsICIzIiwgIjQiLCAiNSJdLCAibnVtIjogWyIxMiIsICI1IiwgIjE5IiwgIjE5IiwgIjciXSwgIm1heCI6IFtbIjEyIl0sIFsiIiwgIjEyIl0sIFsiMTkiXSwgWyIiLCAiMTkiXSwgWyIiLCAiMTkiXV0sICJvdXQiOiAiMTkifSwgIm1jIjogeyJ0MWMiOiAiMCJ9LCAidDIiOiBbMiwgNSwgNl0sICJ0MmZpeCI6IHsiMiI6IFsiUEFTU0NPVU5UPC0wIl0sICI1IjogWyJUT1RBTDwtVE9UQUwrTUFSSyIsICJUT1RBTDwtTUFSSytUT1RBTCJdLCAiNiI6IFsiSUZNQVJLPj01MFRIRU4iLCAiSUZNQVJLPjQ5VEhFTiIsICJJRjUwPD1NQVJLVEhFTiJdfSwgInQyc2hvdyI6IHsiMiI6ICJQYXNzQ291bnQg4oaQIDAiLCAiNSI6ICJUb3RhbCDihpAgVG90YWwgKyBNYXJrIiwgIjYiOiAiSUYgTWFyayA+PSA1MCBUSEVOIn0sICJmbG93IjogeyJBIjogIklOUFVUIEFnZSIsICJCIjogIkFnZSA8PiAtMSA/IiwgIkMiOiAiQWdlIDwgMTIgPyIsICJEIjogIlRvdGFsIOKGkCBUb3RhbCArIDE1MDAiLCAiRSI6ICJUb3RhbCDihpAgVG90YWwgKyAyNTAwIiwgIkYiOiAiT1VUUFVUIFRvdGFsIn19"))));
+var STORE = "qts-alg-g9-v2", MAX_TRIES = 2;
 var $ = function (id) { return document.getElementById(id); };
 
 // ---------------------------------------------------------------- state
@@ -232,8 +199,7 @@ var S = {
   mc: {}, t2: {sel: [], tries: 0, done: false, score: 0},
   t2fix: {vals: {}, tries: 0, done: false, score: 0, marks: {}},
   flow: {vals: {}, tries: 0, done: false, score: 0, marks: {}},
-  py: {tries: 0, done: false, score: 0},
-  text: {t3pseudo: "", t3py: "", t4pseudo: ""}
+  text: {t3pseudo: ""}
 };
 try { var saved = JSON.parse(localStorage.getItem(STORE) || "null");
       if (saved) S = Object.assign(S, saved); } catch (e) {}
@@ -306,9 +272,7 @@ $("t1check").onclick = function () {
 
 // ---------------------------------------------------------------- multiple choice
 var MC_FEEDBACK = {
-  t1c: "Max starts at 0 and no number is bigger than 0, so it outputs 0 — a logic error (the right answer is -2).",
-  t4a: "6 × 2500 = 15000, then 10% off: 15000 × 0.9 = 13500.",
-  t4b: "Only 2 people, so no discount: 1500 + 2500 = 4000."
+  t1c: "Max starts at 0 and no number is bigger than 0, so it outputs 0 — a logic error (the right answer is -2)."
 };
 document.querySelectorAll("[data-mc]").forEach(function (box) {
   var id = box.dataset.mc;
@@ -431,27 +395,20 @@ function insertAt(el, s) {
   el.value = el.value.slice(0, a) + s + el.value.slice(b);
   el.focus(); el.setSelectionRange(a + s.length, a + s.length);
 }
-["t3pseudo", "t3py", "t4pseudo"].forEach(function (id) {
+["t3pseudo"].forEach(function (id) {
   var el = $(id); el.value = S.text[id] || "";
   el.addEventListener("input", function () {
-    if (id !== "t3py") {
-      var p = el.selectionStart, v = arrowify(el.value);
-      if (v !== el.value) { el.value = v; el.setSelectionRange(p - 1, p - 1); }
-    }
+    var p = el.selectionStart, v = arrowify(el.value);
+    if (v !== el.value) { el.value = v; el.setSelectionRange(p - 1, p - 1); }
     S.text[id] = el.value; save();
   });
   el.addEventListener("keydown", function (e) {
-    if (e.key === "Tab") { e.preventDefault(); insertAt(el, id === "t3py" ? "    " : "   "); S.text[id] = el.value; save(); }
+    if (e.key === "Tab") { e.preventDefault(); insertAt(el, "   "); S.text[id] = el.value; save(); }
   });
 });
 document.querySelectorAll("[data-arrow]").forEach(function (b) {
   b.onclick = function () { var el = $(b.dataset.arrow); insertAt(el, "←"); S.text[el.id] = el.value; save(); };
 });
-$("copyT3").onclick = function () {
-  if ($("t4pseudo").value.trim() && !confirm("Replace what you wrote in Task 4?")) return;
-  $("t4pseudo").value = $("t3pseudo").value; S.text.t4pseudo = $("t4pseudo").value; save();
-};
-
 // ---------------------------------------------------------------- Task 3 flowchart
 var OPTS = ["INPUT Age", "OUTPUT Total", "Age <> -1 ?", "Age < 12 ?", "Total ← Total + 1500", "Total ← Total + 2500"];
 var NODES = [
@@ -534,68 +491,11 @@ $("flowcheck").onclick = function () {
   save(); paintFlow(); chips();
 };
 
-// ---------------------------------------------------------------- Task 3 Python (Pyodide in a worker)
-var PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js";
-var worker = null, ready = false, pending = null, timer = null;
-function startWorker() {
-  ready = false;
-  var src = "importScripts('" + PYODIDE + "');" +
-    "var py; var boot = loadPyodide().then(function(p){py=p; postMessage({type:'ready'});});" +
-    "onmessage = async function(e){ await boot; var q = e.data.inputs.slice(), out = '';" +
-    "py.setStdout({batched:function(s){out+=s+'\\n';}}); py.setStderr({batched:function(s){out+=s+'\\n';}});" +
-    "py.setStdin({stdin:function(){ return q.length ? q.shift() : undefined; }});" +
-    "try { await py.runPythonAsync(e.data.code); postMessage({type:'done', out:out}); }" +
-    "catch(err){ var m = String(err.message||err).trim().split('\\n'); postMessage({type:'done', out: out + m.slice(-1)[0], error:true}); } };";
-  worker = new Worker(URL.createObjectURL(new Blob([src], {type: "text/javascript"})));
-  worker.onmessage = function (e) {
-    if (e.data.type === "ready") { ready = true; if (pending) { var p = pending; pending = null; send(p); } return; }
-    clearTimeout(timer); var cb = worker._cb; worker._cb = null; if (cb) cb(e.data);
-  };
-}
-function send(job) {
-  worker._cb = job.cb; worker.postMessage({code: job.code, inputs: job.inputs});
-  timer = setTimeout(function () {
-    worker.terminate(); startWorker();
-    job.cb({out: "Stopped: the program ran for too long. Is there an endless loop? (Does the loop INPUT the next age?)", error: true, timeout: true});
-  }, 6000);
-}
-function runPy(code, inputs, cb) {
-  if (!worker) startWorker();
-  var job = {code: code, inputs: inputs, cb: cb};
-  if (!ready) { $("pyout").textContent = "Loading Python… (the first time takes about 10–20 seconds)"; pending = job; }
-  else send(job);
-}
-function parseInputs(s) { return s.split(/[,\n]/).map(function (x) { return x.trim(); }).filter(Boolean); }
-$("pyrun").onclick = function () {
-  var code = $("t3py").value;
-  if (!code.trim()) { $("pyout").textContent = "Write your program first."; return; }
-  $("pyrun").disabled = true; $("pyout").textContent = "Running…";
-  runPy(code, parseInputs($("pyinputs").value), function (r) {
-    $("pyrun").disabled = false; $("pyout").textContent = r.out.trim() || "(no output)";
-  });
-};
-function paintPy() { $("pycheck").disabled = S.py.done; $("pytries").textContent = triesText(S.py); }
-$("pycheck").onclick = function () {
-  var code = $("t3py").value;
-  if (!code.trim()) { say("pymsg", "Write your program first.", "bad"); return; }
-  $("pycheck").disabled = true; say("pymsg", "Testing with 10, 30, 8, -1…", "info");
-  runPy(code, ["10", "30", "8", "-1"], function (r) {
-    $("pyout").textContent = r.out.trim() || "(no output)";
-    var ok = !r.error && new RegExp("(^|\\D)" + KEY.py + "(\\.0)?(\\D|$)").test(r.out);
-    S.py.tries++;
-    if (ok) { S.py.done = true; S.py.score = 2; say("pymsg", "Test passed: 5500!", "ok"); }
-    else if (S.py.tries >= MAX_TRIES) { S.py.done = true; S.py.score = 0; say("pymsg", "Test not passed. The right output is 5500 (1500 + 2500 + 1500).", "info"); }
-    else say("pymsg", r.error ? "Your program stopped with an error. Fix it and check again." : "The output is not 5500 yet. Check the prices and the loop.", "bad");
-    save(); paintPy(); chips();
-  });
-};
-
 // ---------------------------------------------------------------- progress chips
 function chips() {
   var mc = function (k) { return S.mc[k] && S.mc[k].done; };
   var parts = [["Task 1", S.t1.done && mc("t1c")], ["Task 2", S.t2.done && S.t2fix.done],
-               ["Task 3", S.flow.done && S.py.done && S.text.t3pseudo.trim() !== ""],
-               ["Task 4", mc("t4a") && mc("t4b") && S.text.t4pseudo.trim() !== ""]];
+               ["Task 3", S.flow.done && S.text.t3pseudo.trim() !== ""]];
   $("chips").innerHTML = parts.map(function (p) {
     return '<span class="chip' + (p[1] ? " done" : "") + '">' + (p[1] ? "✓ " : "") + p[0] + "</span>";
   }).join("");
@@ -614,15 +514,13 @@ function summary() {
   var mc = function (k) { return S.mc[k]; }, d = new Date();
   var when = ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + d.getFullYear() +
              " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
-  var auto = S.t1.score + (mc("t1c").score || 0) + S.t2.score + S.t2fix.score + S.flow.score + S.py.score +
-             (mc("t4a").score || 0) + (mc("t4b").score || 0);
+  var auto = S.t1.score + (mc("t1c").score || 0) + S.t2.score + S.t2fix.score + S.flow.score;
   return [
     "Name: " + S.name + " | Class: " + S.cls + " | " + when,
     "T1 " + part("trace table", S.t1, 16) + " | " + part("challenge", mc("t1c"), 1),
     "T2 " + part("error lines", S.t2, 3) + " | " + part("corrections", S.t2fix, 3),
-    "T3 " + part("flowchart", S.flow, 6) + " | " + part("python test", S.py, 2),
-    "T4 " + part("test 1", mc("t4a"), 1) + " | " + part("test 2", mc("t4b"), 1),
-    "AUTO TOTAL: " + auto + "/33"
+    "T3 " + part("flowchart", S.flow, 6),
+    "AUTO TOTAL: " + auto + "/29"
   ];
 }
 $("finish").onclick = function () {
@@ -631,9 +529,7 @@ $("finish").onclick = function () {
   var text = ["QTS Grade 9 · Algorithm design · interactive tasks"].concat(lines, ["CODE: " + code4(lines.join("\n"))],
     ["", "=== T2 corrections ===",
      KEY.t2.map(function (n) { return "Line " + n + ": " + (S.t2fix.vals[n] || "(empty)"); }).join("\n"),
-     "", "=== T3 pseudocode ===", block(S.text.t3pseudo),
-     "", "=== T3 python ===", block(S.text.t3py),
-     "", "=== T4 pseudocode ===", block(S.text.t4pseudo)]).join("\n");
+     "", "=== T3 pseudocode ===", block(S.text.t3pseudo)]).join("\n");
   $("resultText").value = text; $("resultBox").hidden = false;
   var missing = lines.join(" ").indexOf("not done") >= 0;
   say("finmsg", missing ? "Some checks are not done yet — you can still finish them and get a new result." : "Done! Copy your result.", missing ? "info" : "ok");
@@ -660,7 +556,7 @@ if (location.hash === "#teacher") {
 }
 
 // ---------------------------------------------------------------- first paint
-paintT1(); Object.keys(S.mc).forEach(paintMC); paintT2(); paintFlow(); paintPy(); chips();
+paintT1(); Object.keys(S.mc).forEach(paintMC); paintT2(); paintFlow(); chips();
 if (S.t2fix.tries) paintFix();
 })();
 </script>
