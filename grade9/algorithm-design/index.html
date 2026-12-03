@@ -174,12 +174,13 @@ OUTPUT Max</pre>
     <div id="resultBox" hidden>
       <textarea id="resultText" readonly></textarea>
       <div class="actions"><button id="copyRes">Copy result</button><span class="msg" id="copymsg"></span></div>
+      <p class="msg" id="sentmsg"></p>
     </div>
   </section>
 
   <section class="teacher" id="teacher">
     <h2>Teacher · check a result</h2>
-    <p class="hint">Paste a student's result. The code shows whether the score lines were changed.</p>
+    <p class="hint">Paste a student's result. The code shows whether anything in it was changed.</p>
     <textarea id="verifyIn" style="min-height:160px"></textarea>
     <div class="actions"><button id="verifyBtn">Verify</button><span class="msg" id="verifyMsg"></span></div>
   </section>
@@ -503,10 +504,22 @@ function chips() {
 document.addEventListener("input", function (e) { if (e.target.tagName === "TEXTAREA") chips(); });
 
 // ---------------------------------------------------------------- result
-function code4(s) {
-  var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
-  return ("000" + ((h ^ 0x5A17) >>> 0).toString(16).toUpperCase()).slice(-4);
+// Paste this web-app URL after deploying the Google Sheet receiver.
+var SHEET_URL = "https://script.google.com/macros/s/AKfycbw0azep9CSHfCZveFbfdBEcGiwEgWr_MtiHmu55plcZHTjov25aOK1ZmxdaUTIQIyyZ/exec";
+// The CODE covers everything from "Name:" to the end. Spaces and line breaks
+// are ignored, so EduPage reformatting the text does not break the check.
+function sealText(s) { return String(s).replace(/←/g, "<-").replace(/[\s ]+/g, ""); }
+function code6(s) {
+  s = sealText(s);
+  var h1 = 5381, h2 = 52711;
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i);
+    h1 = ((h1 << 5) + h1 + c) >>> 0; h2 = ((h2 << 5) + h2 ^ c) >>> 0;
+  }
+  return (("00000000" + ((h1 ^ 0x5A17C3) >>> 0).toString(16)).slice(-3) +
+          ("00000000" + ((h2 ^ 0x3E91) >>> 0).toString(16)).slice(-3)).toUpperCase();
 }
+if (!S.device) { S.device = Math.random().toString(16).slice(2, 6).toUpperCase() + "-" + Date.now().toString(16).slice(-4).toUpperCase(); save(); }
 function part(label, st, max) {
   return label + ": " + (st && st.tries ? st.score + "/" + max + " (tries " + st.tries + ")" : "not done");
 }
@@ -515,24 +528,36 @@ function summary() {
   var when = ("0" + d.getDate()).slice(-2) + "." + ("0" + (d.getMonth() + 1)).slice(-2) + "." + d.getFullYear() +
              " " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
   var auto = S.t1.score + (mc("t1c").score || 0) + S.t2.score + S.t2fix.score + S.flow.score;
-  return [
+  return {auto: auto, lines: [
     "Name: " + S.name + " | Class: " + S.cls + " | " + when,
+    "Device: " + S.device,
     "T1 " + part("trace table", S.t1, 16) + " | " + part("challenge", mc("t1c"), 1),
     "T2 " + part("error lines", S.t2, 3) + " | " + part("corrections", S.t2fix, 3),
     "T3 " + part("flowchart", S.flow, 6),
     "AUTO TOTAL: " + auto + "/29"
-  ];
+  ]};
+}
+function sendToSheet(r, body, code) {
+  if (SHEET_URL.indexOf("https://") !== 0) return;
+  var data = {name: S.name, cls: S.cls, device: S.device, auto: r.auto,
+              t1: r.lines[2], t2: r.lines[3], t3: r.lines[4], code: code, text: body};
+  fetch(SHEET_URL, {method: "POST", mode: "no-cors", headers: {"Content-Type": "text/plain"},
+                    body: JSON.stringify(data)})
+    .then(function () { say("sentmsg", "A copy was also sent to your teacher.", "ok"); },
+          function () { say("sentmsg", "Could not send a copy to your teacher — paste your result into EduPage.", "bad"); });
 }
 $("finish").onclick = function () {
   if (!S.name || !S.cls) { say("finmsg", "Write your full name and class at the top first.", "bad"); $("name").focus(); return; }
-  var lines = summary(), block = (function (t) { return t.trim() ? t.replace(/\s+$/, "") : "(empty)"; });
-  var text = ["QTS Grade 9 · Algorithm design · interactive tasks"].concat(lines, ["CODE: " + code4(lines.join("\n"))],
-    ["", "=== T2 corrections ===",
+  var r = summary(), block = (function (t) { return t.trim() ? t.replace(/\s+$/, "") : "(empty)"; });
+  var body = r.lines.concat(["", "=== T2 corrections ===",
      KEY.t2.map(function (n) { return "Line " + n + ": " + (S.t2fix.vals[n] || "(empty)"); }).join("\n"),
      "", "=== T3 pseudocode ===", block(S.text.t3pseudo)]).join("\n");
-  $("resultText").value = text; $("resultBox").hidden = false;
-  var missing = lines.join(" ").indexOf("not done") >= 0;
+  var code = code6(body);
+  $("resultText").value = "QTS Grade 9 · Algorithm design · interactive tasks\n" + body + "\n\nCODE: " + code;
+  $("resultBox").hidden = false;
+  var missing = r.lines.join(" ").indexOf("not done") >= 0;
   say("finmsg", missing ? "Some checks are not done yet — you can still finish them and get a new result." : "Done! Copy your result.", missing ? "info" : "ok");
+  sendToSheet(r, body, code);
   $("resultBox").scrollIntoView({behavior: "smooth", block: "center"});
 };
 $("copyRes").onclick = function () {
@@ -546,12 +571,11 @@ $("copyRes").onclick = function () {
 if (location.hash === "#teacher") {
   $("teacher").style.display = "block";
   $("verifyBtn").onclick = function () {
-    var l = $("verifyIn").value.replace(/\r/g, "").split("\n").map(function (s) { return s.trim(); });
-    var i = l.findIndex(function (s) { return s.indexOf("Name: ") === 0; });
-    var c = l.findIndex(function (s) { return s.indexOf("CODE: ") === 0; });
-    if (i < 0 || c < 0) { say("verifyMsg", "No result found in the text.", "bad"); return; }
-    var ok = code4(l.slice(i, c).join("\n")) === l[c].slice(6);
-    say("verifyMsg", ok ? "Code matches: the score lines were not changed." : "Code does NOT match: the score lines were edited.", ok ? "ok" : "bad");
+    var t = $("verifyIn").value.replace(/\r/g, "");
+    var i = t.indexOf("Name: "), m = /CODE:\s*([0-9A-Fa-f]{6})\s*$/.exec(t);
+    if (i < 0 || !m) { say("verifyMsg", "No result found in the text.", "bad"); return; }
+    var ok = code6(t.slice(i, m.index)) === m[1].toUpperCase();
+    say("verifyMsg", ok ? "Code matches: nothing in the result was changed." : "Code does NOT match: something in the result was edited.", ok ? "ok" : "bad");
   };
 }
 
