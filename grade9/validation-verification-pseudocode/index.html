@@ -97,6 +97,610 @@ textarea{width:100%;min-height:260px;font:18px/1.4 var(--mono);resize:vertical;t
 .tdata{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:10px}
 .tdata label{display:flex;flex-direction:column;font-weight:bold;font-size:16px;color:var(--grey)}
 .tdata input{font:20px var(--mono);text-align:center}
+
+#gate{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(255,255,255,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#gate .box{background:#fff;border:3px solid var(--purple,#534AB7);border-radius:16px;padding:32px;max-width:520px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.18)}
+#gate h2{margin:0 0 6px;font-size:28px}
+#gate p{margin:0 0 18px;color:var(--grey);font-size:17px}
+#gate label{display:flex;flex-direction:column;font-weight:bold;font-size:16px;color:var(--grey);margin-bottom:14px}
+#gate button{width:100%;font-size:20px;font-weight:bold;padding:14px;border:0;border-radius:10px;background:#534AB7;color:#fff;cursor:pointer}
+#gate button:disabled{background:#bbb;cursor:not-allowed}
+body.locked{overflow:hidden}
+</style>
+</head>
+<body class="locked">
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="box">
+  <h2 id="gt">Before you start</h2>
+  <p>Write your name and class. The tasks open after you fill in both.</p>
+  <label>Full name<input type="text" id="gname" autocomplete="off" placeholder="Aruzhan Bekova"></label>
+  <label>Class<input type="text" id="gcls" autocomplete="off" placeholder="9A"></label>
+  <button id="gstart" disabled>Start tasks</button>
+</div></div>
+<header class="top"><div class="wrap">
+  <h1>Validation and verification in pseudocode</h1>
+  <p>Grade 9 · Term 2 · Interactive tasks · You have 2 tries for every check</p>
+</div></header>
+
+<div class="wrap">
+  <div class="who">
+    <label>Full name<input type="text" id="name" autocomplete="off" placeholder="Aruzhan Bekova"></label>
+    <label>Class<input type="text" id="cls" autocomplete="off" placeholder="9A"></label>
+  </div>
+  <div class="chips" id="chips"></div>
+
+  <!-- ================================================= TASK 1 -->
+  <section class="task" id="task1">
+    <div class="bar"><h2>Task 1 · Complete it</h2><span class="pill">6 min</span></div>
+    <div class="body">
+      <p class="goal"><b>Goal:</b> choose the right line for every empty box. Each program checks data before it is accepted.</p>
+
+      <div class="cb"><span class="tag">Range check · Age must be 11 to 18</span>
+        <div class="l">INPUT Age</div>
+        <div class="l">WHILE <select data-b="A"></select> DO</div>
+        <div class="l">   OUTPUT "Age must be from 11 to 18"</div>
+        <div class="l">   <select data-b="B"></select></div>
+        <div class="l">ENDWHILE</div>
+      </div>
+
+      <div class="cb"><span class="tag">Length check · Password must have at least 8 characters</span>
+        <div class="l">INPUT Password</div>
+        <div class="l">WHILE <select data-b="C"></select> DO</div>
+        <div class="l">   OUTPUT "At least 8 characters, please"</div>
+        <div class="l">   INPUT Password</div>
+        <div class="l">ENDWHILE</div>
+      </div>
+
+      <div class="cb"><span class="tag">Verification · Double entry of the password</span>
+        <div class="l">INPUT Pass1</div>
+        <div class="l">INPUT Pass2</div>
+        <div class="l">WHILE <select data-b="D"></select> DO</div>
+        <div class="l">   OUTPUT "The two entries do not match"</div>
+        <div class="l">   INPUT Pass1</div>
+        <div class="l">   <select data-b="E"></select></div>
+        <div class="l">ENDWHILE</div>
+      </div>
+      <p class="hint">The WHILE condition says when the data is <b>wrong</b>: the loop keeps asking until it is right.</p>
+      <div class="actions"><button id="t1check">Check</button><span class="tries" id="t1tries"></span><span class="msg" id="t1msg"></span></div>
+
+      <h3 class="sub">Challenge</h3>
+      <p>A user means to type <code>qwerty</code> but types <code>qwertz</code> both times. Does the double-entry loop above catch it?</p>
+      <div class="mc" data-mc="t1c" data-opts="Yes|No"></div>
+      <div class="actions"><button data-mccheck="t1c">Check</button><span class="tries" id="t1ctries"></span><span class="msg" id="t1cmsg"></span></div>
+    </div>
+  </section>
+
+  <!-- ================================================= TASK 2 -->
+  <section class="task" id="task2">
+    <div class="bar"><h2>Task 2 · Bug hunt</h2><span class="pill">7 min</span></div>
+    <div class="body">
+      <p class="goal"><b>Goal:</b> find the 3 lines with errors, then correct them.</p>
+      <div class="brief"><b>The algorithm should:</b> input a score from 0 to 100 (0 and 100 are allowed) and ask again until it is valid. Then input a password and ask again until it has at least 8 characters. Finally output "Saved".</div>
+      <h3 class="sub">Step 1 · Click the 3 wrong lines</h3>
+      <div class="lines" id="t2lines"></div>
+      <div class="actions"><button id="t2check">Check lines</button><span class="tries" id="t2tries"></span><span class="msg" id="t2msg"></span></div>
+
+      <div id="t2fixbox" hidden>
+        <h3 class="sub">Step 2 · Write each corrected line</h3>
+        <p class="hint">Type <code>&lt;-</code> or use the ← button for the arrow.</p>
+        <div id="t2fixes"></div>
+        <div class="actions"><button id="t2fixcheck">Check corrections</button><span class="tries" id="t2fixtries"></span><span class="msg" id="t2fixmsg"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================= TASK 3 -->
+  <section class="task" id="task3">
+    <div class="bar"><h2>Task 3 · Build it</h2><span class="pill">12 min</span></div>
+    <div class="body">
+      <div class="brief"><b>Quantum Tech club sign-up.</b> Write one algorithm that:
+        <ol class="rules">
+          <li>inputs the <b>Age</b>; it must be from 11 to 18 (range check) — keep asking until it is valid;</li>
+          <li>inputs a <b>Password</b>; it must have at least 8 characters (length check) — keep asking until it is valid;</li>
+          <li>asks for the password <b>a second time</b> and keeps asking until it matches the first (verification);</li>
+          <li>outputs "Registration complete".</li>
+        </ol>
+      </div>
+
+      <h3 class="sub">A · Pseudocode</h3>
+      <p class="hint">Use ←, WHILE … DO … ENDWHILE, LENGTH( ), OR and &lt;&gt;. Your teacher marks this part.</p>
+      <div class="row"><button class="arrowbtn" data-arrow="t3pseudo">←</button></div>
+      <textarea id="t3pseudo" spellcheck="false" placeholder="INPUT Age"></textarea>
+      <div class="actions"><button class="sec" id="hintbtn">Check my structure</button><span class="hint">Not marked — it only tells you what your code still seems to be missing.</span></div>
+      <ul class="chk" id="hints"></ul>
+
+      <h3 class="sub">B · Test data for the Age rule</h3>
+      <p class="hint">Test the edges of the rule (11 to 18), not the middle. Type one whole number in each box.</p>
+      <div class="tdata">
+        <label>Lowest value that is accepted<input type="text" data-td="lo" inputmode="numeric"></label>
+        <label>Highest value that is accepted<input type="text" data-td="hi" inputmode="numeric"></label>
+        <label>Highest value just below the range<input type="text" data-td="below" inputmode="numeric"></label>
+        <label>Lowest value just above the range<input type="text" data-td="above" inputmode="numeric"></label>
+      </div>
+      <div class="actions"><button id="tdcheck">Check test data</button><span class="tries" id="tdtries"></span><span class="msg" id="tdmsg"></span></div>
+    </div>
+  </section>
+
+  <!-- ================================================= RESULT -->
+  <section id="result">
+    <h2>Finish</h2>
+    <p>When you are done, press <b>Get my result ID</b>. Your answers are sent to your teacher. Copy the ID and paste it into the EduPage homework.</p>
+    <div class="actions"><button class="teal" id="finish">Get my result ID</button><span class="msg" id="finmsg"></span></div>
+    <div id="resultBox" hidden>
+      <input type="text" id="resultText" readonly>
+      <div class="actions"><button id="copyRes">Copy ID</button><span class="msg" id="copymsg"></span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+"use strict";
+// Answers are stored encoded so they are not readable at a glance.
+var KEY = JSON.parse(decodeURIComponent(escape(atob("eyJ0MSI6IHsiQSI6ICJBZ2UgPCAxMSBPUiBBZ2UgPiAxOCIsICJCIjogIklOUFVUIEFnZSIsICJDIjogIkxFTkdUSChQYXNzd29yZCkgPCA4IiwgIkQiOiAiUGFzczEgPD4gUGFzczIiLCAiRSI6ICJJTlBVVCBQYXNzMiJ9LCAibWMiOiB7InQxYyI6ICJObyJ9LCAidDIiOiBbMiwgNywgOV0sICJ0MmZpeCI6IHsiMiI6IFsiV0hJTEVTQ09SRTwwT1JTQ09SRT4xMDBETyIsICJXSElMRVNDT1JFPjEwME9SU0NPUkU8MERPIl0sICI3IjogWyJXSElMRUxFTkdUSChQQVNTV09SRCk8OERPIiwgIldISUxFTEVOR1RIKFBBU1NXT1JEKTw9N0RPIiwgIldISUxFOD5MRU5HVEgoUEFTU1dPUkQpRE8iXSwgIjkiOiBbIklOUFVUUEFTU1dPUkQiXX0sICJ0MnNob3ciOiB7IjIiOiAiV0hJTEUgU2NvcmUgPCAwIE9SIFNjb3JlID4gMTAwIERPIiwgIjciOiAiV0hJTEUgTEVOR1RIKFBhc3N3b3JkKSA8IDggRE8iLCAiOSI6ICJJTlBVVCBQYXNzd29yZCJ9LCAidGQiOiB7ImxvIjogIjExIiwgImhpIjogIjE4IiwgImJlbG93IjogIjEwIiwgImFib3ZlIjogIjE5In19"))));
+var STORE = "qts-vv-pseudo-g9-v1", MAX_TRIES = 2;
+var $ = function (id) { return document.getElementById(id); };
+
+// ---------------------------------------------------------------- state
+var S = {
+  name: "", cls: "", t1: {vals: {}, tries: 0, done: false, score: 0, marks: {}},
+  mc: {}, t2: {sel: [], tries: 0, done: false, score: 0},
+  t2fix: {vals: {}, tries: 0, done: false, score: 0, marks: {}},
+  td: {vals: {}, tries: 0, done: false, score: 0, marks: {}},
+  text: {t3pseudo: ""}, hints: 0
+};
+try { var saved = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (saved) S = Object.assign(S, saved); } catch (e) {}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+
+function triesText(st) {
+  if (st.done) return "";
+  var left = MAX_TRIES - st.tries;
+  return left + (left === 1 ? " try left" : " tries left");
+}
+function say(id, text, kind) { var m = $(id); m.textContent = text; m.className = "msg " + (kind || ""); }
+function arrowify(s) { return s.replace(/<-/g, "←"); }
+function norm(s) { return String(s).toUpperCase().replace(/←/g, "<-").replace(/\s+/g, ""); }
+
+// ---------------------------------------------------------------- name
+["name", "cls"].forEach(function (id) {
+  $(id).value = S[id] || "";
+  $(id).addEventListener("input", function () { S[id] = $(id).value.trim(); save(); });
+});
+
+
+// ---------------------------------------------------------------- gate
+(function () {
+  var gn = $("gname"), gc = $("gcls"), go = $("gstart");
+  gn.value = S.name || ""; gc.value = S.cls || "";
+  function ok() { go.disabled = !(gn.value.trim() && gc.value.trim()); }
+  function open() { $("gate").style.display = "none"; document.body.classList.remove("locked"); }
+  [gn, gc].forEach(function (g, i) {
+    g.addEventListener("input", function () {
+      var id = i ? "cls" : "name"; S[id] = g.value.trim(); $(id).value = S[id]; save(); ok();
+    });
+    g.addEventListener("keydown", function (e) { if (e.key === "Enter" && !go.disabled) open(); });
+  });
+  go.addEventListener("click", open);
+  ok(); if (!go.disabled) open(); else gn.focus();
+})();
+
+// ---------------------------------------------------------------- Task 1
+var OPTS = {
+  A: ["Age >= 11 AND Age <= 18", "Age < 11 AND Age > 18", "Age < 11 OR Age > 18"],
+  B: ["Age ← 0", "INPUT Age", "OUTPUT Age"],
+  C: ["LENGTH(Password) > 8", "LENGTH(Password) < 8", "Password < 8"],
+  D: ["Pass1 = Pass2", "Pass1 <> Pass2", "Pass1 < Pass2"],
+  E: ["Pass2 ← Pass1", "OUTPUT Pass2", "INPUT Pass2"]
+};
+var sels = document.querySelectorAll("select[data-b]");
+sels.forEach(function (sel) {
+  var k = sel.dataset.b;
+  var first = document.createElement("option"); first.value = ""; first.textContent = "— choose —";
+  sel.appendChild(first);
+  OPTS[k].forEach(function (o) {
+    var op = document.createElement("option"); op.value = o; op.textContent = o; sel.appendChild(op);
+  });
+  sel.value = S.t1.vals[k] || "";
+  sel.addEventListener("change", function () { S.t1.vals[k] = sel.value; save(); });
+});
+function paintT1() {
+  sels.forEach(function (sel) {
+    var m = S.t1.marks[sel.dataset.b];
+    sel.className = m === true ? "okc" : m === false ? "badc" : "";
+    if (S.t1.done) {
+      sel.disabled = true;
+      if (m === false) { sel.value = KEY.t1[sel.dataset.b]; sel.className = "revealed"; }
+    }
+  });
+  $("t1check").disabled = S.t1.done;
+  $("t1tries").textContent = triesText(S.t1);
+}
+$("t1check").onclick = function () {
+  var right = 0;
+  sels.forEach(function (sel) {
+    var ok = sel.value === KEY.t1[sel.dataset.b];
+    S.t1.marks[sel.dataset.b] = ok; if (ok) right++;
+  });
+  S.t1.tries++; S.t1.score = right;
+  if (right === sels.length) { S.t1.done = true; say("t1msg", "All 5 are right!", "ok"); }
+  else if (S.t1.tries >= MAX_TRIES) { S.t1.done = true; say("t1msg", right + "/5. The right lines are shown in yellow.", "info"); }
+  else say("t1msg", right + "/5 right. Fix the red boxes and check again.", "bad");
+  save(); paintT1(); chips();
+};
+
+// ---------------------------------------------------------------- multiple choice
+var MC_FEEDBACK = {
+  t1c: "Both entries are the same, so they match. Verification only proves the two copies agree. It cannot know what the user meant, and validation cannot either."
+};
+document.querySelectorAll("[data-mc]").forEach(function (box) {
+  var id = box.dataset.mc;
+  S.mc[id] = S.mc[id] || {val: "", tries: 0, done: false, score: 0};
+  box.innerHTML = box.dataset.opts.split("|").map(function (o) {
+    return '<label><input type="radio" name="' + id + '" value="' + o + '">' + o + '</label>';
+  }).join("");
+  box.querySelectorAll("input").forEach(function (r) {
+    if (r.value === S.mc[id].val) r.checked = true;
+    r.addEventListener("change", function () { S.mc[id].val = r.value; save(); });
+  });
+});
+function paintMC(id) {
+  var st = S.mc[id];
+  document.querySelectorAll('input[name="' + id + '"]').forEach(function (r) { r.disabled = st.done; });
+  document.querySelector('[data-mccheck="' + id + '"]').disabled = st.done;
+  $(id + "tries").textContent = triesText(st);
+}
+document.querySelectorAll("[data-mccheck]").forEach(function (btn) {
+  var id = btn.dataset.mccheck;
+  btn.onclick = function () {
+    var st = S.mc[id];
+    if (!st.val) { say(id + "msg", "Choose an answer first.", "bad"); return; }
+    st.tries++;
+    if (st.val === KEY.mc[id]) { st.done = true; st.score = 1; say(id + "msg", "Correct! " + MC_FEEDBACK[id], "ok"); }
+    else if (st.tries >= MAX_TRIES) { st.done = true; st.score = 0; say(id + "msg", "Not quite. Answer: " + KEY.mc[id] + ". " + MC_FEEDBACK[id], "info"); }
+    else say(id + "msg", "Not quite — think about what the loop compares.", "bad");
+    save(); paintMC(id); chips();
+  };
+});
+
+// ---------------------------------------------------------------- Task 2
+var T2 = ["INPUT Score",
+          "WHILE Score < 0 AND Score > 100 DO",
+          "   OUTPUT \"Score must be 0 to 100\"",
+          "   INPUT Score",
+          "ENDWHILE",
+          "INPUT Password",
+          "WHILE LENGTH(Password) > 8 DO",
+          "   OUTPUT \"Password is too short\"",
+          "   INPUT Mark",
+          "ENDWHILE",
+          "OUTPUT \"Saved\""];
+var linesBox = $("t2lines");
+T2.forEach(function (t, i) {
+  var d = document.createElement("div"); d.className = "ln"; d.dataset.n = i + 1;
+  d.innerHTML = '<span class="n">' + (i + 1) + "</span><span></span>";
+  d.lastChild.textContent = t;
+  d.onclick = function () {
+    if (S.t2.done) return;
+    var n = i + 1, at = S.t2.sel.indexOf(n);
+    if (at >= 0) S.t2.sel.splice(at, 1);
+    else if (S.t2.sel.length < 3) S.t2.sel.push(n);
+    else { say("t2msg", "You can choose only 3 lines. Click one to unselect it.", "bad"); return; }
+    save(); paintT2();
+  };
+  linesBox.appendChild(d);
+});
+function paintT2() {
+  linesBox.classList.toggle("locked", S.t2.done);
+  linesBox.querySelectorAll(".ln").forEach(function (d) {
+    var n = +d.dataset.n, sel = S.t2.sel.indexOf(n) >= 0, bad = KEY.t2.indexOf(n) >= 0;
+    d.className = "ln" + (S.t2.done ? (bad ? " right" : sel ? " wrong" : "") : sel ? " sel" : "");
+  });
+  $("t2check").disabled = S.t2.done;
+  $("t2tries").textContent = triesText(S.t2);
+  $("t2fixbox").hidden = !S.t2.done;
+  if (S.t2.done) buildFixes();
+}
+$("t2check").onclick = function () {
+  if (S.t2.sel.length !== 3) { say("t2msg", "Choose exactly 3 lines first.", "bad"); return; }
+  var right = S.t2.sel.filter(function (n) { return KEY.t2.indexOf(n) >= 0; }).length;
+  S.t2.tries++; S.t2.score = right;
+  if (right === 3) { S.t2.done = true; say("t2msg", "Correct: lines 2, 7 and 9. Now correct them.", "ok"); }
+  else if (S.t2.tries >= MAX_TRIES) { S.t2.done = true; say("t2msg", right + "/3. The wrong lines are shown in green: 2, 7 and 9.", "info"); }
+  else say("t2msg", right + "/3 lines are right. Check AND / OR, the < and > signs, and which variable is re-entered.", "bad");
+  save(); paintT2(); chips();
+};
+var fixesBuilt = false;
+function buildFixes() {
+  if (fixesBuilt) return; fixesBuilt = true;
+  KEY.t2.forEach(function (n) {
+    var row = document.createElement("div"); row.className = "fix";
+    row.innerHTML = '<span class="lbl">Line ' + n + '</span><div class="row" style="flex-wrap:nowrap">' +
+      '<input type="text" data-fix="' + n + '" spellcheck="false" autocomplete="off">' +
+      '<button class="arrowbtn" data-arrowfix="' + n + '">←</button></div>';
+    $("t2fixes").appendChild(row);
+    var inp = row.querySelector("input");
+    inp.placeholder = T2[n - 1].trim();
+    inp.value = S.t2fix.vals[n] || "";
+    inp.addEventListener("input", function () {
+      var p = inp.selectionStart, v = arrowify(inp.value);
+      if (v !== inp.value) { inp.value = v; inp.setSelectionRange(p - 1, p - 1); }
+      S.t2fix.vals[n] = inp.value; save();
+    });
+    row.querySelector("button").onclick = function () { insertAt(inp, "←"); S.t2fix.vals[n] = inp.value; save(); };
+  });
+  paintFix();
+}
+function paintFix() {
+  document.querySelectorAll("[data-fix]").forEach(function (inp) {
+    var m = S.t2fix.marks[inp.dataset.fix];
+    inp.className = m === true ? "okc" : m === false ? "badc" : "";
+    if (S.t2fix.done) {
+      inp.disabled = true;
+      if (m === false) { inp.value = KEY.t2show[inp.dataset.fix]; inp.className = "revealed"; }
+    }
+  });
+  $("t2fixcheck").disabled = S.t2fix.done;
+  $("t2fixtries").textContent = triesText(S.t2fix);
+}
+$("t2fixcheck").onclick = function () {
+  var right = 0;
+  KEY.t2.forEach(function (n) {
+    var ok = KEY.t2fix[n].indexOf(norm(S.t2fix.vals[n] || "")) >= 0;
+    S.t2fix.marks[n] = ok; if (ok) right++;
+  });
+  S.t2fix.tries++; S.t2fix.score = right;
+  if (right === 3) { S.t2fix.done = true; say("t2fixmsg", "All three corrections are right!", "ok"); }
+  else if (S.t2fix.tries >= MAX_TRIES) { S.t2fix.done = true; say("t2fixmsg", right + "/3. The right lines are shown in yellow.", "info"); }
+  else say("t2fixmsg", right + "/3 right. Fix the red ones and check again.", "bad");
+  save(); paintFix(); chips();
+};
+
+// ---------------------------------------------------------------- text areas
+function insertAt(el, s) {
+  var a = el.selectionStart, b = el.selectionEnd;
+  el.value = el.value.slice(0, a) + s + el.value.slice(b);
+  el.focus(); el.setSelectionRange(a + s.length, a + s.length);
+}
+["t3pseudo"].forEach(function (id) {
+  var el = $(id); el.value = S.text[id] || "";
+  el.addEventListener("input", function () {
+    var p = el.selectionStart, v = arrowify(el.value);
+    if (v !== el.value) { el.value = v; el.setSelectionRange(p - 1, p - 1); }
+    S.text[id] = el.value; save(); chips();
+  });
+  el.addEventListener("keydown", function (e) {
+    if (e.key === "Tab") { e.preventDefault(); insertAt(el, "   "); S.text[id] = el.value; save(); }
+  });
+});
+document.querySelectorAll("[data-arrow]").forEach(function (b) {
+  b.onclick = function () { var el = $(b.dataset.arrow); insertAt(el, "←"); S.text[el.id] = el.value; save(); };
+});
+
+// "Check my structure": a rough scan, not marking. The teacher gives the real mark.
+function count(re, s) { return (s.match(re) || []).length; }
+$("hintbtn").onclick = function () {
+  var t = S.text.t3pseudo.toUpperCase();
+  if (!t.trim()) { $("hints").innerHTML = '<li class="n">Write your pseudocode first.</li>'; return; }
+  var whiles = count(/\bWHILE\b/g, t);
+  var checks = [
+    [/\bINPUT\s+AGE\b/.test(t) && /\b11\b/.test(t) && /\b18\b/.test(t) && /\bOR\b/.test(t),
+     "Age is input and checked against 11 and 18 using OR", "Age: input it, then reject values below 11 OR above 18"],
+    [/LENGTH\s*\(/.test(t) && /\b8\b/.test(t),
+     "Password length is checked with LENGTH( ) and 8", "Password: use LENGTH(Password) and the number 8"],
+    [/<>/.test(t) && count(/\bINPUT\b/g, t) >= 5,
+     "A second password is input and compared with <>", "Verification: input the password again and compare the two with <>"],
+    [whiles >= 3 && count(/\bENDWHILE\b/g, t) >= whiles,
+     "Three WHILE loops, each closed with ENDWHILE", "You need a WHILE … ENDWHILE loop for each of the three checks"],
+    [/OUTPUT\s+["“]REGISTRATION COMPLETE/.test(t),
+     "Ends with OUTPUT \"Registration complete\"", "Finish with OUTPUT \"Registration complete\""]
+  ];
+  S.hints++; save();
+  $("hints").innerHTML = checks.map(function (c) {
+    return '<li class="' + (c[0] ? "y" : "n") + '">' + (c[0] ? "✓ " + c[1] : "✗ " + c[2]) + "</li>";
+  }).join("");
+};
+
+// ---------------------------------------------------------------- Task 3B test data
+var tds = document.querySelectorAll("input[data-td]");
+tds.forEach(function (inp) {
+  var k = inp.dataset.td; inp.value = S.td.vals[k] || "";
+  inp.addEventListener("input", function () { S.td.vals[k] = inp.value.trim(); save(); });
+});
+function paintTD() {
+  tds.forEach(function (inp) {
+    var m = S.td.marks[inp.dataset.td];
+    inp.className = m === true ? "okc" : m === false ? "badc" : "";
+    if (S.td.done) {
+      inp.disabled = true;
+      if (m === false) { inp.value = KEY.td[inp.dataset.td]; inp.className = "revealed"; }
+    }
+  });
+  $("tdcheck").disabled = S.td.done;
+  $("tdtries").textContent = triesText(S.td);
+}
+$("tdcheck").onclick = function () {
+  var right = 0;
+  tds.forEach(function (inp) {
+    var ok = inp.value.trim() === KEY.td[inp.dataset.td];
+    S.td.marks[inp.dataset.td] = ok; if (ok) right++;
+  });
+  S.td.tries++; S.td.score = right;
+  if (right === 4) { S.td.done = true; say("tdmsg", "All four edge values are right!", "ok"); }
+  else if (S.td.tries >= MAX_TRIES) { S.td.done = true; say("tdmsg", right + "/4. The right values are shown in yellow.", "info"); }
+  else say("tdmsg", right + "/4 right. Think about the values that sit exactly on each edge.", "bad");
+  save(); paintTD(); chips();
+};
+
+// ---------------------------------------------------------------- progress chips
+function chips() {
+  var parts = [["Task 1", S.t1.done && S.mc.t1c && S.mc.t1c.done], ["Task 2", S.t2.done && S.t2fix.done],
+               ["Task 3", S.td.done && S.text.t3pseudo.trim() !== ""]];
+  $("chips").innerHTML = parts.map(function (p) {
+    return '<span class="chip' + (p[1] ? " done" : "") + '">' + (p[1] ? "✓ " : "") + p[0] + "</span>";
+  }).join("");
+}
+
+// ---------------------------------------------------------------- result
+// Every "Get my result ID" sends the full answers to the teacher's Google Sheet
+// (results_receiver.gs, shared with the other Grade 9 task pages). The student only
+// gets a short ID to paste into EduPage; the teacher finds that ID in the sheet.
+var SHEET_URL = "https://script.google.com/macros/s/AKfycbw0azep9CSHfCZveFbfdBEcGiwEgWr_MtiHmu55plcZHTjov25aOK1ZmxdaUTIQIyyZ/exec";
+function randId(n) {
+  var abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", out = "", r = new Uint32Array(n);
+  crypto.getRandomValues(r);
+  for (var i = 0; i < n; i++) out += abc[r[i] % abc.length];
+  return out;
+}
+if (!S.device) { S.device = randId(4); save(); }
+function part(label, st, max) {
+  return label + ": " + (st && st.tries ? st.score + "/" + max + " (tries " + st.tries + ")" : "not done");
+}
+function summary() {
+  var mc = S.mc.t1c || {};
+  var auto = S.t1.score + (mc.score || 0) + S.t2.score + S.t2fix.score + S.td.score;
+  return {auto: auto, lines: [
+    "V&V T1 " + part("fill-in", S.t1, 5) + " | " + part("challenge", mc, 1),
+    "V&V T2 " + part("error lines", S.t2, 3) + " | " + part("corrections", S.t2fix, 3),
+    "V&V T3 " + part("test data", S.td, 4) + " | structure checks " + S.hints
+  ]};
+}
+$("finish").onclick = function () {
+  if (!S.name || !S.cls) { say("finmsg", "Write your full name and class at the top first.", "bad"); $("name").focus(); return; }
+  var r = summary(), id = randId(6);
+  var answers = ["=== Lesson: Validation and verification in pseudocode ===",
+     "=== T2 corrections ===",
+     KEY.t2.map(function (n) { return "Line " + n + ": " + (S.t2fix.vals[n] || "(empty)"); }).join("\n"),
+     "", "=== T3 pseudocode ===", S.text.t3pseudo.trim() ? S.text.t3pseudo.replace(/\s+$/, "") : "(empty)"].join("\n");
+  var data = {sheet: "G9 Validation and verification", max: 16, id: id, name: S.name, cls: S.cls, device: S.device, auto: r.auto,
+              t1: r.lines[0], t2: r.lines[1], t3: r.lines[2], answers: answers};
+  $("finish").disabled = true; $("resultBox").hidden = true;
+  say("finmsg", "Sending your answers to your teacher…", "info");
+  fetch(SHEET_URL, {method: "POST", headers: {"Content-Type": "text/plain"}, body: JSON.stringify(data)})
+    .then(function (res) { return res.text(); })
+    .then(function (txt) {
+      if (txt.trim() !== "ok") throw new Error(txt);
+      $("resultText").value = S.name + " · " + S.cls + " · Result ID: " + id;
+      $("resultBox").hidden = false;
+      var missing = r.lines.join(" ").indexOf("not done") >= 0;
+      say("finmsg", missing ? "Sent. Some checks are not done yet — you can finish them and get a new ID." : "Sent! Copy your result ID.", missing ? "info" : "ok");
+      $("resultBox").scrollIntoView({behavior: "smooth", block: "center"});
+    })
+    .catch(function () { say("finmsg", "Could not send your answers. Check the internet and press the button again.", "bad"); })
+    .then(function () { $("finish").disabled = false; });
+};
+$("copyRes").onclick = function () {
+  var t = $("resultText"); t.select();
+  var done = function () { say("copymsg", "Copied. Paste it into the EduPage homework.", "ok"); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(done, function () { document.execCommand("copy"); done(); });
+  else { document.execCommand("copy"); done(); }
+};
+
+// ---------------------------------------------------------------- first paint
+paintT1(); Object.keys(S.mc).forEach(paintMC); paintT2(); paintTD(); chips();
+if (S.t2fix.tries) paintFix();
+})();
+</script>
+</body>
+</html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Validation and Verification in Pseudocode</title>
+<style>
+:root{
+  --purple:#534AB7; --deep:#26215C; --lilac:#EEEDFE;
+  --teal:#1D9E75; --teal-d:#085041; --teal-l:#E1F5EE;
+  --coral:#D85A30; --coral-d:#712B13; --coral-l:#FAECE7;
+  --amber:#EF9F27; --amber-d:#412402; --amber-l:#FAEEDA;
+  --ink:#2C2C2A; --grey:#5F5E5A; --panel:#F1EFE8; --line:#B4B2A9;
+  --ok:#3B6D11; --ok-l:#EAF3DE; --bad:#A32D2D; --bad-l:#FCEBEB;
+  --sans:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --mono:"Courier New",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:19px/1.5 var(--sans)}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 64px}
+header.top{background:var(--purple);color:#fff;padding:28px 0 22px}
+header.top h1{margin:0;font-size:34px;line-height:1.15}
+header.top p{margin:6px 0 0;color:var(--lilac);font-size:18px}
+.who{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 8px}
+.who label{display:flex;flex-direction:column;font-weight:bold;font-size:16px;color:var(--grey);flex:1 1 220px}
+input[type=text],textarea,select{font:inherit;color:var(--ink);border:2px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff}
+input[type=text]:focus,textarea:focus,select:focus{outline:none;border-color:var(--purple)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.chip{border-radius:999px;padding:4px 14px;font-size:15px;font-weight:bold;background:var(--panel);color:var(--grey)}
+.chip.done{background:var(--ok-l);color:var(--ok)}
+section.task{margin-top:34px;border-radius:14px;overflow:hidden;border:2px solid var(--coral-l)}
+.bar{background:var(--coral);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:10px}
+.bar h2{margin:0;font-size:28px}
+.pill{background:var(--amber);color:var(--amber-d);font-weight:bold;border-radius:999px;padding:3px 14px;font-size:16px;white-space:nowrap}
+.body{padding:18px}
+.goal{font-weight:bold;margin:0 0 12px}
+.goal b{color:var(--coral-d)}
+pre.code{font:18px/1.45 var(--mono);background:var(--coral-l);color:var(--coral-d);border-radius:10px;padding:14px 16px;margin:0;overflow-x:auto}
+.sub{font-size:21px;margin:22px 0 10px;color:var(--teal-d);border-left:6px solid var(--teal);padding-left:10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:start}
+@media (max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+table.trace{border-collapse:collapse;width:100%}
+table.trace th{background:var(--coral);color:#fff;padding:8px;font-size:17px}
+table.trace td{border:1.5px solid var(--line);padding:4px;text-align:center}
+table.trace input{width:100%;min-width:0;text-align:center;font:18px var(--mono);border:none;padding:6px 2px;border-radius:6px}
+table.trace td.fixed{font:18px var(--mono);color:var(--grey);background:var(--panel)}
+.okc{background:var(--ok-l)!important;color:var(--ok)!important;font-weight:bold}
+.badc{background:var(--bad-l)!important;color:var(--bad)!important;font-weight:bold}
+.revealed{background:var(--amber-l)!important;color:var(--amber-d)!important}
+.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
+button{font:bold 18px var(--sans);border:none;border-radius:10px;padding:10px 20px;cursor:pointer;background:var(--purple);color:#fff}
+button.sec{background:var(--panel);color:var(--ink)}
+button.teal{background:var(--teal)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.tries{font-size:16px;color:var(--grey)}
+.msg{font-weight:bold;font-size:17px}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)} .msg.info{color:var(--amber-d)}
+.mc label{display:inline-flex;align-items:center;gap:8px;margin:4px 18px 4px 0;font:18px var(--mono);cursor:pointer}
+.mc input{width:20px;height:20px}
+.lines{font:18px/1.2 var(--mono);border-radius:10px;overflow:hidden;border:2px solid var(--coral-l)}
+.ln{display:flex;gap:14px;padding:8px 14px;cursor:pointer;background:var(--coral-l);color:var(--coral-d);border-bottom:1px solid #fff;white-space:pre}
+.ln span.n{color:var(--grey);width:2ch;text-align:right;flex:none}
+.ln.sel{background:var(--amber);color:var(--amber-d);font-weight:bold}
+.ln.right{background:var(--ok-l);color:var(--ok)}
+.ln.wrong{background:var(--bad-l);color:var(--bad)}
+.lines.locked .ln{cursor:default}
+.fix{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}
+.fix input{font:18px var(--mono);width:100%}
+.fix .lbl{font-weight:bold;color:var(--coral-d)}
+.arrowbtn{padding:4px 12px;font:bold 18px var(--mono);background:var(--panel);color:var(--ink)}
+textarea{width:100%;min-height:260px;font:18px/1.4 var(--mono);resize:vertical;tab-size:3}
+.brief{background:var(--amber-l);border-radius:10px;padding:12px 16px;margin:0 0 6px}
+.brief b{color:var(--amber-d)}
+.fcwrap{width:100%;overflow:hidden}
+.fc{position:relative;width:600px;height:860px;transform-origin:0 0}
+.fc svg{position:absolute;inset:0}
+.node{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font:15px var(--mono);color:var(--teal-d);font-weight:bold}
+.node select{font:14px var(--mono);padding:4px;border-width:2px;max-width:92%}
+.fl{font:bold 14px var(--sans);fill:var(--teal-d)}
+.out{font:16px/1.4 var(--mono);background:#1E2540;color:#E8ECF5;border-radius:10px;padding:12px 14px;min-height:60px;white-space:pre-wrap;margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input{font:17px var(--mono)}
+.hint{font-size:16px;color:var(--grey)}
+#result{margin-top:40px;border:3px solid var(--purple);border-radius:14px;padding:18px}
+#result h2{margin:0 0 8px;color:var(--deep)}
+#resultText{width:100%;margin-top:12px;font:bold 20px var(--mono);background:var(--lilac);text-align:center}
+.cb{font:18px/1.9 var(--mono);background:var(--coral-l);color:var(--coral-d);border-radius:10px;padding:12px 16px;margin:0 0 14px}
+.cb .l{white-space:pre;overflow-x:auto}
+.cb select{font:16px var(--mono);padding:3px 4px;max-width:100%;border-width:2px}
+.cb .tag{display:inline-block;font:bold 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;background:var(--coral);color:#fff;border-radius:999px;padding:1px 10px;margin-bottom:4px}
+.rules{margin:6px 0 0;padding-left:22px}
+.rules li{margin:4px 0}
+.chk{list-style:none;padding:0;margin:12px 0 0}
+.chk li{padding:6px 12px;border-radius:8px;margin:5px 0;font-size:17px}
+.chk li.y{background:var(--ok-l);color:var(--ok)}
+.chk li.n{background:var(--bad-l);color:var(--bad)}
+.tdata{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:10px}
+.tdata label{display:flex;flex-direction:column;font-weight:bold;font-size:16px;color:var(--grey)}
+.tdata input{font:20px var(--mono);text-align:center}
 </style>
 </head>
 <body>
