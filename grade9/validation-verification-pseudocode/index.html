@@ -106,6 +106,16 @@ textarea{width:100%;min-height:260px;font:18px/1.4 var(--mono);resize:vertical;t
 #gate button{width:100%;font-size:20px;font-weight:bold;padding:14px;border:0;border-radius:10px;background:#534AB7;color:#fff;cursor:pointer}
 #gate button:disabled{background:#bbb;cursor:not-allowed}
 body.locked{overflow:hidden}
+
+#cheer{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(38,33,92,.5)}
+#cheer.show{display:flex}
+#cheer .card{background:#fff;border-radius:24px;padding:36px 28px;width:min(640px,100%);min-height:50vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.3);animation:pop .35s ease}
+#cheer .big{font-size:88px;line-height:1.1}
+#cheer h2{font-size:36px;margin:10px 0 6px;color:var(--deep)}
+#cheer .pts{font-size:28px;font-weight:bold;color:#534AB7;background:var(--lilac);border-radius:999px;padding:6px 22px;margin:8px 0 14px}
+#cheer p{font-size:20px;color:var(--grey);margin:0 0 22px}
+#cheer button{font-size:20px;font-weight:bold;padding:12px 36px;border:0;border-radius:10px;background:#534AB7;color:#fff;cursor:pointer}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body class="locked">
@@ -130,7 +140,7 @@ body.locked{overflow:hidden}
 
   <!-- ================================================= TASK 1 -->
   <section class="task" id="task1">
-    <div class="bar"><h2>Task 1 · Complete it</h2><span class="pill">6 min</span></div>
+    <div class="bar"><h2>Task 1 · Complete it</h2><span class="pill">6 min · 3 points</span></div>
     <div class="body">
       <p class="goal"><b>Goal:</b> choose the right line for every empty box. Each program checks data before it is accepted.</p>
 
@@ -171,7 +181,7 @@ body.locked{overflow:hidden}
 
   <!-- ================================================= TASK 2 -->
   <section class="task" id="task2">
-    <div class="bar"><h2>Task 2 · Bug hunt</h2><span class="pill">7 min</span></div>
+    <div class="bar"><h2>Task 2 · Bug hunt</h2><span class="pill">7 min · 3 points</span></div>
     <div class="body">
       <p class="goal"><b>Goal:</b> find the 3 lines with errors, then correct them.</p>
       <div class="brief"><b>The algorithm should:</b> input a score from 0 to 100 (0 and 100 are allowed) and ask again until it is valid. Then input a password and ask again until it has at least 8 characters. Finally output "Saved".</div>
@@ -190,7 +200,7 @@ body.locked{overflow:hidden}
 
   <!-- ================================================= TASK 3 -->
   <section class="task" id="task3">
-    <div class="bar"><h2>Task 3 · Build it</h2><span class="pill">12 min</span></div>
+    <div class="bar"><h2>Task 3 · Build it</h2><span class="pill">12 min · 4 points</span></div>
     <div class="body">
       <div class="brief"><b>Quantum Tech club sign-up.</b> Write one algorithm that:
         <ol class="rules">
@@ -232,6 +242,13 @@ body.locked{overflow:hidden}
   </section>
 </div>
 
+<div id="cheer" role="dialog" aria-modal="true" aria-live="polite"><div class="card">
+  <div class="big" id="cheerEmoji"></div>
+  <h2 id="cheerTitle"></h2>
+  <div class="pts" id="cheerPts"></div>
+  <p id="cheerText"></p>
+  <button id="cheerOk">Continue</button>
+</div></div>
 <script>
 (function () {
 "use strict";
@@ -246,7 +263,7 @@ var S = {
   mc: {}, t2: {sel: [], tries: 0, done: false, score: 0},
   t2fix: {vals: {}, tries: 0, done: false, score: 0, marks: {}},
   td: {vals: {}, tries: 0, done: false, score: 0, marks: {}},
-  text: {t3pseudo: ""}, hints: 0
+  text: {t3pseudo: ""}, hints: 0, cheered: {}
 };
 try { var saved = JSON.parse(localStorage.getItem(STORE) || "null");
       if (saved) S = Object.assign(S, saved); } catch (e) {}
@@ -283,6 +300,40 @@ function norm(s) { return String(s).toUpperCase().replace(/←/g, "<-").replace(
   go.addEventListener("click", open);
   ok(); if (!go.disabled) open(); else gn.focus();
 })();
+
+
+// ---------------------------------------------------------------- points + cheer
+var PTS = {1: 3, 2: 3, 3: 4};   // total 10
+function earned(n) {
+  var mc = S.mc.t1c || {};
+  return n === 1 ? (S.t1.score + (mc.score || 0)) / 2 : n === 2 ? (S.t2.score + S.t2fix.score) / 2 : S.td.score;
+}
+function taskDone(n) {
+  return n === 1 ? S.t1.done && !!(S.mc.t1c && S.mc.t1c.done) : n === 2 ? S.t2.done && S.t2fix.done :
+         S.td.done && S.text.t3pseudo.trim().length >= 20;
+}
+var CHEER = [
+  ["🎉", "Task 1 complete!", "Great start! You can turn a rule into the right line of pseudocode."],
+  ["🚀", "Task 2 complete!", "Bug hunter! You found the mistakes and fixed them."],
+  ["🏆", "Task 3 complete!", "You built a whole sign-up check from scratch. Now press Get my result ID at the bottom."]
+];
+var cheerQueue = [];
+function showCheer() {
+  if (!cheerQueue.length || $("cheer").classList.contains("show")) return;
+  var n = cheerQueue.shift(), c = CHEER[n - 1], e = earned(n);
+  $("cheerEmoji").textContent = e === PTS[n] ? c[0] : "💪";
+  $("cheerTitle").textContent = c[1];
+  $("cheerPts").textContent = "⭐ " + e + " / " + PTS[n] + " points";
+  $("cheerText").textContent = e === PTS[n] ? c[2] : "Well done for finishing! Every mistake helps you learn.";
+  $("cheer").classList.add("show");
+}
+function cheerCheck() {
+  [1, 2, 3].forEach(function (n) {
+    if (taskDone(n) && !S.cheered[n]) { S.cheered[n] = true; cheerQueue.push(n); }
+  });
+  save(); showCheer();
+}
+$("cheerOk").onclick = function () { $("cheer").classList.remove("show"); showCheer(); };
 
 // ---------------------------------------------------------------- Task 1
 var OPTS = {
@@ -325,7 +376,7 @@ $("t1check").onclick = function () {
   if (right === sels.length) { S.t1.done = true; say("t1msg", "All 5 are right!", "ok"); }
   else if (S.t1.tries >= MAX_TRIES) { S.t1.done = true; say("t1msg", right + "/5. The right lines are shown in yellow.", "info"); }
   else say("t1msg", right + "/5 right. Fix the red boxes and check again.", "bad");
-  save(); paintT1(); chips();
+  save(); paintT1(); chips(); cheerCheck();
 };
 
 // ---------------------------------------------------------------- multiple choice
@@ -358,7 +409,7 @@ document.querySelectorAll("[data-mccheck]").forEach(function (btn) {
     if (st.val === KEY.mc[id]) { st.done = true; st.score = 1; say(id + "msg", "Correct! " + MC_FEEDBACK[id], "ok"); }
     else if (st.tries >= MAX_TRIES) { st.done = true; st.score = 0; say(id + "msg", "Not quite. Answer: " + KEY.mc[id] + ". " + MC_FEEDBACK[id], "info"); }
     else say(id + "msg", "Not quite — think about what the loop compares.", "bad");
-    save(); paintMC(id); chips();
+    save(); paintMC(id); chips(); cheerCheck();
   };
 });
 
@@ -407,7 +458,7 @@ $("t2check").onclick = function () {
   if (right === 3) { S.t2.done = true; say("t2msg", "Correct: lines 2, 7 and 9. Now correct them.", "ok"); }
   else if (S.t2.tries >= MAX_TRIES) { S.t2.done = true; say("t2msg", right + "/3. The wrong lines are shown in green: 2, 7 and 9.", "info"); }
   else say("t2msg", right + "/3 lines are right. Check AND / OR, the < and > signs, and which variable is re-entered.", "bad");
-  save(); paintT2(); chips();
+  save(); paintT2(); chips(); cheerCheck();
 };
 var fixesBuilt = false;
 function buildFixes() {
@@ -452,7 +503,7 @@ $("t2fixcheck").onclick = function () {
   if (right === 3) { S.t2fix.done = true; say("t2fixmsg", "All three corrections are right!", "ok"); }
   else if (S.t2fix.tries >= MAX_TRIES) { S.t2fix.done = true; say("t2fixmsg", right + "/3. The right lines are shown in yellow.", "info"); }
   else say("t2fixmsg", right + "/3 right. Fix the red ones and check again.", "bad");
-  save(); paintFix(); chips();
+  save(); paintFix(); chips(); cheerCheck();
 };
 
 // ---------------------------------------------------------------- text areas
@@ -494,7 +545,7 @@ $("hintbtn").onclick = function () {
     [/OUTPUT\s+["“]REGISTRATION COMPLETE/.test(t),
      "Ends with OUTPUT \"Registration complete\"", "Finish with OUTPUT \"Registration complete\""]
   ];
-  S.hints++; save();
+  S.hints++; save(); cheerCheck();
   $("hints").innerHTML = checks.map(function (c) {
     return '<li class="' + (c[0] ? "y" : "n") + '">' + (c[0] ? "✓ " + c[1] : "✗ " + c[2]) + "</li>";
   }).join("");
@@ -528,7 +579,7 @@ $("tdcheck").onclick = function () {
   if (right === 4) { S.td.done = true; say("tdmsg", "All four edge values are right!", "ok"); }
   else if (S.td.tries >= MAX_TRIES) { S.td.done = true; say("tdmsg", right + "/4. The right values are shown in yellow.", "info"); }
   else say("tdmsg", right + "/4 right. Think about the values that sit exactly on each edge.", "bad");
-  save(); paintTD(); chips();
+  save(); paintTD(); chips(); cheerCheck();
 };
 
 // ---------------------------------------------------------------- progress chips
@@ -537,7 +588,7 @@ function chips() {
                ["Task 3", S.td.done && S.text.t3pseudo.trim() !== ""]];
   $("chips").innerHTML = parts.map(function (p) {
     return '<span class="chip' + (p[1] ? " done" : "") + '">' + (p[1] ? "✓ " : "") + p[0] + "</span>";
-  }).join("");
+  }).join("") + '<span class="chip done">⭐ ' + (earned(1) + earned(2) + earned(3)) + " / 10 points</span>";
 }
 
 // ---------------------------------------------------------------- result
@@ -557,11 +608,11 @@ function part(label, st, max) {
 }
 function summary() {
   var mc = S.mc.t1c || {};
-  var auto = S.t1.score + (mc.score || 0) + S.t2.score + S.t2fix.score + S.td.score;
+  var auto = earned(1) + earned(2) + earned(3);
   return {auto: auto, lines: [
-    "V&V T1 " + part("fill-in", S.t1, 5) + " | " + part("challenge", mc, 1),
-    "V&V T2 " + part("error lines", S.t2, 3) + " | " + part("corrections", S.t2fix, 3),
-    "V&V T3 " + part("test data", S.td, 4) + " | structure checks " + S.hints
+    "V&V T1 " + earned(1) + "/3 pts | " + part("fill-in", S.t1, 5) + " | " + part("challenge", mc, 1),
+    "V&V T2 " + earned(2) + "/3 pts | " + part("error lines", S.t2, 3) + " | " + part("corrections", S.t2fix, 3),
+    "V&V T3 " + earned(3) + "/4 pts | " + part("test data", S.td, 4) + " | structure checks " + S.hints
   ]};
 }
 $("finish").onclick = function () {
@@ -571,7 +622,7 @@ $("finish").onclick = function () {
      "=== T2 corrections ===",
      KEY.t2.map(function (n) { return "Line " + n + ": " + (S.t2fix.vals[n] || "(empty)"); }).join("\n"),
      "", "=== T3 pseudocode ===", S.text.t3pseudo.trim() ? S.text.t3pseudo.replace(/\s+$/, "") : "(empty)"].join("\n");
-  var data = {sheet: "G9 Validation and verification", max: 16, id: id, name: S.name, cls: S.cls, device: S.device, auto: r.auto,
+  var data = {sheet: "G9 Validation and verification", max: 10, id: id, name: S.name, cls: S.cls, device: S.device, auto: r.auto,
               t1: r.lines[0], t2: r.lines[1], t3: r.lines[2], answers: answers};
   $("finish").disabled = true; $("resultBox").hidden = true;
   say("finmsg", "Sending your answers to your teacher…", "info");
@@ -582,7 +633,7 @@ $("finish").onclick = function () {
       $("resultText").value = S.name + " · " + S.cls + " · Result ID: " + id;
       $("resultBox").hidden = false;
       var missing = r.lines.join(" ").indexOf("not done") >= 0;
-      say("finmsg", missing ? "Sent. Some checks are not done yet — you can finish them and get a new ID." : "Sent! Copy your result ID.", missing ? "info" : "ok");
+      say("finmsg", missing ? "Sent. Some checks are not done yet — you can finish them and get a new ID." : "Sent! Your score: " + r.auto + " / 10 points. Copy your result ID.", missing ? "info" : "ok");
       $("resultBox").scrollIntoView({behavior: "smooth", block: "center"});
     })
     .catch(function () { say("finmsg", "Could not send your answers. Check the internet and press the button again.", "bad"); })
