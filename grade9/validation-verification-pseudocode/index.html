@@ -538,7 +538,7 @@ $("finish").onclick = function () {
      "=== T2 corrections ===",
      KEY.t2.map(function (n) { return "Line " + n + ": " + (S.t2fix.vals[n] || "(empty)"); }).join("\n"),
      "", "=== T3 pseudocode ===", S.text.t3pseudo.trim() ? S.text.t3pseudo.replace(/\s+$/, "") : "(empty)"].join("\n");
-  var data = {sheet: "G9 Validation and verification", id: id, name: S.name, cls: S.cls, device: S.device, auto: r.auto,
+  var data = {sheet: "G9 Validation and verification", max: 16, id: id, name: S.name, cls: S.cls, device: S.device, auto: r.auto,
               t1: r.lines[0], t2: r.lines[1], t3: r.lines[2], answers: answers};
   $("finish").disabled = true; $("resultBox").hidden = true;
   say("finmsg", "Sending your answers to your teacher…", "info");
