@@ -116,8 +116,10 @@ body.locked{overflow:hidden}
 #cheer .pts{display:inline-block;font-size:24px;font-weight:bold;color:#534AB7;background:var(--lilac);border-radius:999px;padding:5px 20px;margin:6px 0 10px}
 #cheer p{font-size:20px;color:var(--grey);margin:0}
 @keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
-.arrow{flex:0 0 100%;font-weight:bold;font-size:22px;color:#D85A30;animation:nudge .8s ease-in-out infinite}
-.arrow[hidden]{display:none}
+.pointer{flex:0 0 100%;display:flex;align-items:center;gap:12px;font-weight:bold;font-size:24px;color:#D85A30;animation:nudge .8s ease-in-out infinite}
+.pointer[hidden]{display:none}
+.pointer svg{width:56px;height:84px;flex:none}
+.pointer path{fill:none;stroke:#D85A30;stroke-width:10;stroke-linecap:round;stroke-linejoin:round}
 @keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
 .glow{animation:glow 1.2s ease-in-out infinite}
 @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(216,90,48,.7)}50%{box-shadow:0 0 0 12px rgba(216,90,48,0)}}
@@ -239,10 +241,11 @@ body.locked{overflow:hidden}
   <section id="result">
     <h2>Finish</h2>
     <p>When you are done, press <b>Get my result ID</b>. Your answers are sent to your teacher. Copy the ID and paste it into the EduPage homework.</p>
-    <div class="actions"><span class="arrow" id="arrowFinish" hidden>👇 Click here!</span><button class="teal" id="finish">Get my result ID</button><span class="msg" id="finmsg"></span></div>
+    <p class="hint" id="todo"></p>
+    <div class="actions"><div class="pointer" id="arrowFinish" hidden><svg viewBox="0 0 70 100" aria-hidden="true"><path d="M35 6 V86"/><path d="M10 62 L35 92 L60 62"/></svg><span>Click here!</span></div><button class="teal" id="finish">Get my result ID</button><span class="msg" id="finmsg"></span></div>
     <div id="resultBox" hidden>
       <input type="text" id="resultText" readonly>
-      <div class="actions"><span class="arrow" id="arrowCopy" hidden>👇 Now click here!</span><button id="copyRes">Copy ID</button><span class="msg" id="copymsg"></span></div>
+      <div class="actions"><div class="pointer" id="arrowCopy" hidden><svg viewBox="0 0 70 100" aria-hidden="true"><path d="M35 6 V86"/><path d="M10 62 L35 92 L60 62"/></svg><span>Now click here!</span></div><button id="copyRes">Copy ID</button><span class="msg" id="copymsg"></span></div>
     </div>
   </section>
 </div>
@@ -347,6 +350,9 @@ function guide() {
   var f = all && !res, c = all && res && !copied;
   $("arrowFinish").hidden = !f; $("finish").classList.toggle("glow", f);
   $("arrowCopy").hidden = !c; $("copyRes").classList.toggle("glow", c);
+  var left = [1, 2, 3].filter(function (n) { return !taskDone(n); }).map(function (n) { return "Task " + n; });
+  var note = !taskDone(3) && S.td.done && S.text.t3pseudo.trim().length < 20 ? " (write your pseudocode in Task 3 part A)" : "";
+  $("todo").textContent = left.length ? "Still to do: " + left.join(", ") + note : "All tasks done. Follow the arrow!";
 }
 function cheerCheck(kind) {
   var mc = S.mc.t1c || {};
@@ -617,6 +623,7 @@ function chips() {
   $("chips").innerHTML = parts.map(function (p) {
     return '<span class="chip' + (p[1] ? " done" : "") + '">' + (p[1] ? "✓ " : "") + p[0] + "</span>";
   }).join("") + '<span class="chip done">⭐ ' + (earned(1) + earned(2) + earned(3)) + " / 10 points</span>";
+  guide();
 }
 
 // ---------------------------------------------------------------- result
