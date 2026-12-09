@@ -226,9 +226,10 @@ var $ = function (id) { return document.getElementById(id); };
 // ---------------------------------------------------------------- state
 var blank = function () { return {vals: [], marks: [], tries: 0, done: false, score: 0}; };
 var S = {name: "", cls: "", t: {1: blank(), 2: blank(), 3: blank()}, written: "", cheered: {}};
-try { var saved = JSON.parse(localStorage.getItem(STORE) || "null");
-      if (saved) S = Object.assign(S, saved); } catch (e) {}
-function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+// Shared computers: every opening starts empty. Also wipes what older versions saved.
+try { localStorage.removeItem(STORE); } catch (e) {}
+addEventListener("pageshow", function (e) { if (e.persisted) location.reload(); });   // Back button
+function save() {}
 
 function triesText(st) {
   if (st.done) return "";
@@ -361,7 +362,8 @@ function randId(n) {
   for (var i = 0; i < n; i++) out += abc[r[i] % abc.length];
   return out;
 }
-if (!S.device) { S.device = randId(4); save(); }
+try { S.device = localStorage.getItem("qts-device"); } catch (e) {}   // only the computer code is kept
+if (!S.device) { S.device = randId(4); try { localStorage.setItem("qts-device", S.device); } catch (e) {} }
 function summary() {
   return {auto: total(), lines: [1, 2, 3].map(function (n) {
     var st = S.t[n];
