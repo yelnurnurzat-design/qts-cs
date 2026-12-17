@@ -32,6 +32,15 @@ button:disabled{background:#9db0c0;cursor:not-allowed}
 .crit{margin-top:12px}.crit table{width:100%;font-size:14px}.crit td,.crit th{text-align:left;vertical-align:top;padding:5px 8px}.crit th{background:#e7eef5}
 .sum{display:grid;grid-template-columns:2ch repeat(8,2.4ch);gap:4px 6px;font-family:Consolas,"Courier New",monospace;font-size:20px;align-items:center;margin:8px 0;width:max-content}
 .sum .l{border-bottom:2px solid #16324a;grid-column:1/-1}.sum input{width:2.4ch;padding:3px 0;text-align:center;font:inherit;border:1px solid var(--line);border-radius:4px}.sum .cy input{font-size:15px;border-style:dashed}
+.ctb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.ctb b{margin-right:4px;font-size:14px}
+.ctb button{padding:6px 12px;font-size:14px;background:#1d5a85}.ctb button.on{background:#0f8b8d;outline:3px solid #bfe6e6}.ctb button.gray{background:#7a8da0}
+#circ-svg{border:1px solid var(--line);border-radius:6px;background:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+.circsvg{width:100%;display:block;background:#fff;background-image:radial-gradient(#dfe7ee 1px,transparent 1px);background-size:20px 20px}
+.circsvg .sh *,.circsvg .sh{fill:#fff;stroke:#16324a;stroke-width:2.2}.circsvg .lbl{fill:#eaf3fb;stroke:#16324a;stroke-width:2}
+.circsvg .lt{font:700 17px Verdana,sans-serif;fill:#16324a}.circsvg .gt{font:11px Verdana,sans-serif;fill:#7a8da0}
+.circsvg .wire{fill:none;stroke:#16324a;stroke-width:2.2}.circsvg .whit{fill:none;stroke:transparent;stroke-width:14}
+.circsvg .nd{cursor:grab}.circsvg .pt{fill:#fff;stroke:#0f8b8d;stroke-width:2.4;cursor:crosshair}.circsvg .pt:hover,.circsvg .pt.sel{fill:#0f8b8d}
+.del .nd,.del .whit{cursor:pointer}.del .nd:hover .sh,.del .nd:hover .lbl,.del .whit:hover{stroke:#c0392b}.del .whit:hover{stroke:rgba(192,57,43,.35)}
 .mono{font-family:Consolas,"Courier New",monospace}
 </style></head><body class="locked">
 <div id="gate"><div class="card"><h2>Before you start</h2><p>Write your name and class. Then the questions appear.</p><label for="gname">Name and surname</label><input type="text" id="gname" autocomplete="off"><label for="gcls">Class (for example 10A)</label><input type="text" id="gcls" autocomplete="off"><p><button id="gstart" disabled>Start the exam</button></p></div></div>
@@ -61,7 +70,7 @@ E.gaps.forEach((g,i)=>{const sel=`<select data-g="${i}"><option value="">choose�
 h+=cr(3)+`</section><section><h2>Task 4. Logic circuits and truth tables <small>[8]</small></h2>`;
 h+=`<div class="q"><b>4.1</b> ${esc(E.q41)} <small>[2]</small><img class="circ" src="${E.img41}" alt="Logic circuit with inputs A, B, C and output Z"><div>Z = ${fld("e41",340)}</div><small>Write NOT, AND, OR and brackets in capital letters.</small></div>`;
 h+=`<div class="q"><b>4.2</b> ${esc(E.q42)} <small>[3]</small><table><tr><th>A</th><th>B</th><th>C</th><th>${esc(E.ph)}</th><th>Q</th></tr>`+ROWS.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${sel01("P"+i)}</td><td>${sel01("Q"+i)}</td></tr>`).join("")+`</table></div>`;
-h+=`<div class="q"><b>4.3</b> ${esc(E.q43)} <small>[3]</small><p><small>Draw it on paper if you wish. Here, describe your circuit in words: list each gate in order and say which inputs go into it. On page 2 you will see the correct circuit and mark yourself.</small></p>${area("d43",100)}</div>`+cr(4)+`</section>`;
+h+=`<div class="q"><b>4.3</b> ${esc(E.q43)} <small>[3]</small><p><small>Build your circuit here. Add gates and labels with the buttons. Use <b>Wire</b> to connect an output dot (right side) to an input dot (left side): an arrow appears. Drag to move. On page 2 you will see the correct circuit and mark yourself.</small></p><div id="circ-ed"></div></div>`+cr(4)+`</section>`;
 h+=`<section><h2>Task 5. Data and networks <small>[10]</small></h2>`;
 h+=`<div class="q"><b>5.1</b> ${esc(E.q51)} <small>[2]</small><div class="sum"><span></span>${[...E.add[0]].map(c=>`<span>${c}</span>`).join("")}<span>+</span>${[...E.add[1]].map(c=>`<span>${c}</span>`).join("")}<span class="l"></span><span></span>${dg("a51")}<span class="cy" style="display:contents"><span style="font-size:13px;grid-column:1/-1;font-family:Verdana,sans-serif">Carries (working, optional):</span><span></span>${dg("w51")}</span></div><small>Type one digit in each box under the sum.</small></div>`;
 h+=`<div class="q"><b>5.2</b> ${esc(E.q52)} <small>[2]</small>${area("w52",70)}<div style="margin-top:6px">File size: ${fld("a52",110)} KB</div></div>`;
@@ -75,11 +84,65 @@ h+=`<div class="q"><b>6.4</b> ${esc(E.q64)} <small>[4]</small><p><small>Write on
 h+=`<div class="q"><b>6.5</b> ${esc(E.q65)} <small>[3]</small>${area("a65",90)}</div>`+cr(6)+`</section>`;
 h+=`<section><p>Check your answers once more. After you press the button you will see the correct answers on page 2.</p><div class="prog" id="prog"></div><div class="bar"><i id="barfill"></i></div><p><button id="fin" disabled>Finish and check my answers</button> <a href="Grade10_Mock_Exam.pdf" style="margin-left:14px">Printable paper (PDF)</a> <a href="#" id="reset" style="margin-left:14px">Start again (clear everything)</a></p></section>`;
 $("app").innerHTML=h;
+A.circ=A.circ||{n:[],w:[],nx:1};
+// ---------------- circuit editor (4.3): the target circuit of this mock is Z = (A AND NOT B) OR C
+const GW={AND:55,OR:55,XOR:55,NAND:65,NOR:65,NOT:55};
+const AND_P='<path d="M0 0H30A25 25 0 0 1 30 50H0Z"/>',OR_P='<path d="M0 0Q30 0 55 25Q30 50 0 50Q14 25 0 0Z"/>';
+const shape=t=>t==="AND"?AND_P:t==="OR"?OR_P:t==="XOR"?OR_P+'<path d="M-8 0Q6 25 -8 50" fill="none"/>':t==="NAND"?AND_P+'<circle cx="60" cy="25" r="5"/>':t==="NOR"?OR_P+'<circle cx="60" cy="25" r="5"/>':'<path d="M0 5L45 25L0 45Z"/><circle cx="50" cy="25" r="5"/>';
+const isLab=t=>t.length===1;
+const portsOf=n=>{if(n.t==="Z")return{ins:[[n.x,n.y+15]],outs:[]};if(isLab(n.t))return{ins:[],outs:[[n.x+40,n.y+15]]};
+ if(n.t==="NOT")return{ins:[[n.x,n.y+25]],outs:[[n.x+GW.NOT,n.y+25]]};
+ const xi=n.t==="XOR"?n.x+3:(n.t==="OR"||n.t==="NOR")?n.x+5:n.x;return{ins:[[xi,n.y+15],[xi,n.y+35]],outs:[[n.x+GW[n.t],n.y+25]]};};
+const circSvg=(c,ro,uid)=>{const by={};c.n.forEach(n=>by[n.id]=n);
+ let s=`<svg class="circsvg" viewBox="0 0 640 270" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ar${uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#16324a"/></marker></defs>`;
+ c.w.forEach((w,i)=>{const f=by[w.f],t=by[w.t];if(!f||!t)return;const a=portsOf(f).outs[0],b=portsOf(t).ins[w.p];if(!a||!b)return;const xm=Math.round((a[0]+b[0])/2),d=`M${a[0]} ${a[1]}H${xm}V${b[1]}H${b[0]}`;s+=`<path class="wire" d="${d}" marker-end="url(#ar${uid})"/>`+(ro?"":`<path class="whit" data-w="${i}" d="${d}"/>`);});
+ c.n.forEach(n=>{s+=`<g class="nd" data-id="${n.id}" transform="translate(${n.x} ${n.y})">`+(isLab(n.t)?`<rect class="lbl" width="40" height="30" rx="5"/><text class="lt" x="20" y="21" text-anchor="middle">${n.t}</text>`:`<g class="sh">${shape(n.t)}</g><text class="gt" x="${GW[n.t]/2}" y="66" text-anchor="middle">${n.t}</text>`)+`</g>`;
+  if(!ro){const p=portsOf(n);p.ins.forEach((q,k)=>s+=`<circle class="pt" data-p="${n.id}|in|${k}" cx="${q[0]}" cy="${q[1]}" r="7"/>`);p.outs.forEach(q=>s+=`<circle class="pt" data-p="${n.id}|out|0" cx="${q[0]}" cy="${q[1]}" r="7"/>`);}});
+ return s+"</svg>";};
+const GF={AND:(a,b)=>a&b,OR:(a,b)=>a|b,XOR:(a,b)=>a^b,NAND:(a,b)=>1-(a&b),NOR:(a,b)=>1-(a|b),NOT:a=>1-a};
+const evalC=(c,vals)=>{const by={};c.n.forEach(n=>by[n.id]=n);const z=c.n.find(n=>n.t==="Z");if(!z)return null;const seen=new Set();
+ const val=id=>{const n=by[id];if(!n||seen.has(id))return null;if(isLab(n.t)&&n.t!=="Z")return vals[n.t];seen.add(id);const ins=(n.t==="NOT"||n.t==="Z")?[0]:[0,1];
+  const v=ins.map(p=>{const w=c.w.find(w=>w.t===id&&w.p===p);return w?val(w.f):null;});seen.delete(id);if(v.includes(null))return null;return n.t==="Z"?v[0]:GF[n.t](v[0],v[1]);};
+ return val(z.id);};
+const exprOf=(c,id,seen)=>{seen=seen||[];const n=c.n.find(n=>n.id===id);if(!n)return"?";if(isLab(n.t)&&n.t!=="Z")return n.t;if(seen.includes(id))return"loop";const s2=seen.concat(id);
+ const inp=p=>{const w=c.w.find(w=>w.t===id&&w.p===p);return w?exprOf(c,w.f,s2):"?";};
+ if(n.t==="Z")return inp(0);if(n.t==="NOT"){const x=inp(0);return"NOT "+(x.length===1||x[0]==="("?x:"("+x+")");}return"("+inp(0)+" "+n.t+" "+inp(1)+")";};
+const circText=()=>{const c=A.circ;if(!c.n.length)return"(empty)";const z=c.n.find(n=>n.t==="Z");return (z?"Z = "+exprOf(c,z.id):"(no Z label)")+" | "+c.n.length+" items, "+c.w.length+" wires";};
+const circCheck=()=>{const c=A.circ;if(!c.n.length)return{t:"You did not draw a circuit.",k:"bad"};if(!c.n.find(n=>n.t==="Z"))return{t:"Your drawing has no output label Z.",k:"bad"};
+ let inc=false;const got=[],want=[];ROWS.forEach(r=>{const v=evalC(c,{A:r[0],B:r[1],C:r[2]});if(v==null)inc=true;got.push(v);want.push((r[0]&(1-r[1]))|r[2]);});
+ if(inc)return{t:"Your circuit is not finished: a gate input or Z is not connected.",k:"bad"};
+ return got.join("")===want.join("")?{t:"Your circuit gives the right output for all 8 input rows. ✔",k:"ok"}:{t:"Your circuit works, but it does not give the same output as Z = (A AND NOT B) OR C. Compare it with the correct circuit below.",k:"bad"};};
+{const ED=$("circ-ed");let tool="move",pend=null,drag=null;
+ const HINT={move:"Drag a gate or label to move it. Clicking a dot starts a wire.",wire:"Click an output dot (right side), then an input dot (left side). An arrow appears.",delete:"Click a gate, label or wire to remove it."};
+ const tb=(t,cls)=>`<button type="button" data-add="${t}"${cls?` class="${cls}"`:""}>${t}</button>`;
+ ED.innerHTML=`<div class="ctb"><b>Gates:</b>${["AND","OR","NOT","NAND","NOR","XOR"].map(t=>tb(t)).join("")}</div><div class="ctb"><b>Labels:</b>${["A","B","C","Z"].map(t=>tb(t)).join("")}</div><div class="ctb"><b>Tools:</b><button type="button" data-tool="move">Move</button><button type="button" data-tool="wire">Wire →</button><button type="button" data-tool="delete">Delete</button><button type="button" class="gray" data-clear="1">Clear all</button></div><div id="circ-svg"></div><small id="chint"></small>`;
+ const host=ED.querySelector("#circ-svg");
+ const draw=()=>{host.innerHTML=circSvg(A.circ,false,"e");host.className=tool==="delete"?"del":"";if(pend){const e=host.querySelector(`[data-p="${pend}"]`);if(e)e.classList.add("sel");}
+  ED.querySelectorAll("[data-tool]").forEach(b=>b.className=b.dataset.tool===tool?"on":"");ED.querySelector("#chint").textContent=HINT[tool];};
+ const commit=()=>{save();draw();prog();};
+ const snap=v=>Math.round(v/5)*5;
+ const addNode=t=>{const c=A.circ,g=c.n.filter(n=>!isLab(n.t)).length,l=c.n.filter(n=>isLab(n.t)&&n.t!=="Z").length;let x,y;
+  if(t==="Z"){x=585;y=130;}else if(isLab(t)){x=10;y=15+(l%5)*55;}else{x=110+(g%4)*115;y=15+Math.floor(g/4)*95;}
+  c.n.push({id:c.nx++,t,x,y});tool="move";pend=null;commit();};
+ const rmNode=id=>{A.circ.n=A.circ.n.filter(n=>n.id!==id);A.circ.w=A.circ.w.filter(w=>w.f!==id&&w.t!==id);};
+ const portClick=p=>{if(pend===p){pend=null;draw();return;}tool="wire";if(!pend){pend=p;draw();return;}
+  const a=pend.split("|"),b=p.split("|");if(a[1]===b[1]||a[0]===b[0]){pend=p;draw();return;}
+  const o=a[1]==="out"?a:b,i=a[1]==="in"?a:b;A.circ.w=A.circ.w.filter(w=>!(w.t==+i[0]&&w.p==+i[2]));A.circ.w.push({f:+o[0],t:+i[0],p:+i[2]});pend=null;commit();};
+ const pt=e=>{const s=host.querySelector("svg"),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(s.getScreenCTM().inverse());return[q.x,q.y];};
+ ED.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.add)addNode(b.dataset.add);else if(b.dataset.tool){tool=b.dataset.tool;pend=null;draw();}else if(b.dataset.clear&&confirm("Remove everything from the drawing?")){A.circ={n:[],w:[],nx:1};pend=null;commit();}});
+ host.addEventListener("pointerdown",e=>{const port=e.target.closest("[data-p]");if(port&&tool!=="delete"){e.preventDefault();portClick(port.dataset.p);return;}
+  const wi=e.target.closest("[data-w]");if(wi&&tool==="delete"){A.circ.w.splice(+wi.dataset.w,1);commit();return;}
+  const nd=e.target.closest(".nd");if(!nd)return;const id=+nd.dataset.id;
+  if(tool==="delete"){rmNode(id);commit();return;}
+  if(tool==="move"){const n=A.circ.n.find(n=>n.id===id),[x,y]=pt(e);drag={n,dx:x-n.x,dy:y-n.y};host.setPointerCapture(e.pointerId);e.preventDefault();}});
+ host.addEventListener("pointermove",e=>{if(!drag)return;const[x,y]=pt(e);drag.n.x=Math.max(0,Math.min(590,snap(x-drag.dx)));drag.n.y=Math.max(0,Math.min(200,snap(y-drag.dy)));draw();});
+ const endDrag=()=>{if(drag){drag=null;save();}};host.addEventListener("pointerup",endDrag);host.addEventListener("pointercancel",endDrag);
+ draw();window._circ={addNode,portClick,draw};}
 const NQ=29,NEED=15;
 const filled=o=>Object.values(o).some(v=>v&&String(v).trim());
 const fa=(...ks)=>ks.some(k=>(A.f[k]||"").trim())?1:0;
 const answered=()=>{let n=0;A.mc.forEach(v=>{if(v!=null)n++});A.match.forEach(v=>{if(v)n++});A.gap.forEach(v=>{if(v)n++});
- n+=fa("e41")+(filled(A.tt)?1:0)+fa("d43")+fa("w51","a51")+fa("w52","a52")+fa("a53")+fa("n54a","n54b","n54c")+(filled(A.t61)||fa("a61")?1:0)+fa("i62","b62")+fa("a63")+fa("a64")+fa("a65");return n;};
+ n+=fa("e41")+(filled(A.tt)?1:0)+(A.circ.n.length?1:0)+fa("w51","a51")+fa("w52","a52")+fa("a53")+fa("n54a","n54b","n54c")+(filled(A.t61)||fa("a61")?1:0)+fa("i62","b62")+fa("a63")+fa("a64")+fa("a65");return n;};
 const prog=()=>{const n=answered();$("prog").textContent=n>=NEED?`You answered ${n} of ${NQ} questions. You can finish now (you may keep going).`:`You answered ${n} of ${NQ} questions. Answer at least ${NEED} to unlock the button.`;$("barfill").style.width=Math.min(100,n/NQ*100)+"%";$("fin").disabled=n<NEED;};
 document.addEventListener("input",e=>{const t=e.target;
  if(t.name&&t.name.startsWith("mc"))A.mc[+t.name.slice(2)]=+t.value;
@@ -107,7 +170,7 @@ function sendResults(){
  const sc=scores();A.rid=A.rid||rid(6);save();
  const t61=[1,2,3,4].map(r=>"pass "+r+": "+[1,2,3,4].map(c=>A.t61[r+"_"+c]||"?").join(" / ")).join(" | ");
  const f=k=>(A.f[k]||"(empty)");
- const answers=["=== Task 4 ===","4.1: Z = "+f("e41"),"4.2 P: "+ROWS.map((r,i)=>A.tt["P"+i]||"-").join(" ")+"  Q: "+ROWS.map((r,i)=>A.tt["Q"+i]||"-").join(" "),"4.3: "+f("d43"),
+ const answers=["=== Task 4 ===","4.1: Z = "+f("e41"),"4.2 P: "+ROWS.map((r,i)=>A.tt["P"+i]||"-").join(" ")+"  Q: "+ROWS.map((r,i)=>A.tt["Q"+i]||"-").join(" "),"4.3 circuit: "+circText(),
   "=== Task 5 ===","5.1 carries: "+f("w51")+" | answer: "+f("a51"),"5.2 working: "+f("w52")+" | size: "+f("a52")+" KB","5.3: "+f("a53"),"5.4: a="+f("n54a")+" b="+f("n54b")+" c="+f("n54c"),
   "=== Task 6 ===","6.1 table: "+t61,"6.1 final A: "+f("a61"),"6.2: "+f("i62")+" -> "+f("b62"),"6.3: "+f("a63"),"6.4:\n"+f("a64"),"6.5: "+f("a65"),
   "=== Tasks 1-3 (chosen) ===","T1: "+E.mc.map((q,i)=>A.mc[i]==null?"-":"abcd"[A.mc[i]]).join(" "),"T2: "+E.match.terms.map((t,i)=>A.match[i]||"-").join(" "),"T3: "+E.gaps.map((g,i)=>A.gap[i]||"-").join(", ")].join("\n");
@@ -130,7 +193,7 @@ $("reset").onclick=e=>{e.preventDefault();if(confirm("Clear all your answers?"))
 
 const MK=JSON.parse(localStorage.getItem(KEY+"-marks")||"{}");
 function renderCheck(){
-const sc=scores();let h="";
+const sc=scores();let h="";const fb=circCheck();
 const tick=ok=>ok?`<span class="ok">✔ correct</span>`:`<span class="bad">✘ not correct</span>`;
 const sm=(id,max)=>`<label>Your mark: <input type="number" class="mk" min="0" max="${max}" data-mk="${id}" value="${MK[id]==null?"":MK[id]}"> / ${max}</label>`;
 const mine=t=>`<div class="mine"><b>Your answer:</b>\n${esc((t||"").trim()||"(empty)")}</div>`;
@@ -145,7 +208,7 @@ h+=`<p><b>Task 3: ${sc.s3} / 5</b></p></section>`;
 h+=`<section><h2>Task 4. Logic circuits and truth tables</h2>`;
 h+=`<div class="q"><b>4.1</b> ${esc(E.q41)}<img class="circ" src="${E.img41}" alt="circuit">${mine("Z = "+(A.f.e41||""))}${model(M["4.1"])}${sm("4.1",2)}</div>`;
 h+=`<div class="q"><b>4.2</b> ${esc(E.q42)}<table><tr><th>A</th><th>B</th><th>C</th><th>${esc(E.ph)}</th><th>Q</th></tr>`+ROWS.map((r,i)=>{const pp=A.tt["P"+i],qq=A.tt["Q"+i];return `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${pp===String(P_COL[i])?"ok":"bad"}">${pp||"–"}${pp===String(P_COL[i])?"":" → "+P_COL[i]}</td><td class="${qq===String(Q_COL[i])?"ok":"bad"}">${qq||"–"}${qq===String(Q_COL[i])?"":" → "+Q_COL[i]}</td></tr>`}).join("")+`</table><p>Column P: ${sc.p} / 8 correct (1 mark if all 8). Column Q: ${sc.q} / 8 correct (2 marks for 8, 1 mark for 6 or 7). <b>4.2: ${sc.t42} / 3</b></p></div>`;
-h+=`<div class="q"><b>4.3</b> ${esc(E.q43)}${mine(A.f.d43)}<div class="model"><b>Correct circuit:</b><img class="circ" src="${M.img43}" alt="Z = (A AND NOT B) OR C"></div>${model(M["4.3"])}${sm("4.3",3)}</div></section>`;
+h+=`<div class="q"><b>4.3</b> ${esc(E.q43)}<div class="mine"><b>Your circuit:</b>${circSvg(A.circ,true,"c")}<div class="${fb.k}">${esc(fb.t)}</div></div><div class="model"><b>Correct circuit:</b><img class="circ" src="${M.img43}" alt="Z = (A AND NOT B) OR C"></div>${model(M["4.3"])}${sm("4.3",3)}</div></section>`;
 h+=`<section><h2>Task 5. Data and networks</h2>`;
 h+=`<div class="q"><b>5.1</b> ${esc(E.q51)}<pre>  ${E.add[0]}\n+ ${E.add[1]}</pre>Your answer: <b>${esc((A.f.a51||"").replace(/ /g,"")||"none")}</b> ${tick(sc.r51)} <small>(1 mark)</small>${mine("Carries: "+((A.f.w51||"").replace(/ /g,"_")))}${model(M["5.1"])}${sm("5.1 working",1)}</div>`;
 h+=`<div class="q"><b>5.2</b> ${esc(E.q52)}Your file size: <b>${esc(A.f.a52||"none")} KB</b> ${tick(sc.r52)} <small>(1 mark)</small>${mine(A.f.w52)}${model(M["5.2"])}${sm("5.2 method",1)}</div>`;
