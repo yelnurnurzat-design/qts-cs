@@ -206,14 +206,14 @@ function sendResults(){
  add("6.1 final value of A",tick(nn(A.f.a61)==="8",f("a61"),"8"),"6.1 final A");add("6.1 trace table, pass by pass",c61,"6.1 trace table");
  add("6.2 new binary number",tick(nb(A.f.b62)===R62,nb(A.f.b62),R62),"6.2 result");add("6.2 instruction (teacher marks)",txt("i62"),"6.2 instruction");
  add("6.3 compiler vs interpreter (teacher marks)",txt("a63"),"6.3");add("6.4 assembly program (teacher marks)",txt("a64"),"6.4");add("6.5 buffer (teacher marks)",txt("a65"),"6.5");
- cols.push("WRITTEN /25 (teacher types here)");row.push("");cols.push("TOTAL /50");row.push('=IF(ISNUMBER('+colL(cols.length-2)+'{r}),F{r}+'+colL(cols.length-2)+'{r},"")');
+ cols.push("WRITTEN /25 (teacher types here)");row.push("");cols.push("TOTAL /50");row.push('=F{r}+N('+colL(cols.length-2)+'{r})');
  const ln=(from,to)=>row.map((v,i)=>[SH[i],v]).slice(from,to).filter(x=>x[0]).map(x=>x[0]+"  "+x[1]).join("\n");
  const pick=(...n)=>n.map(k=>SH.indexOf(k)).filter(i=>i>=0).map(i=>SH[i]+"  "+row[i]).join("\n");
  const lg={t1:"TASK 1 multiple choice: "+sc.s1+" / 7\n"+ln(11,18),
   t2:"TASK 2 matching: "+sc.s2+" / 5\n"+ln(18,23)+"\n\nTASK 3 gaps: "+sc.s3+" / 5\n"+ln(23,28),
   t3:"TASK 4 (auto-checked)\n"+pick("4.1 expression","4.2 column P","4.2 column Q","4.3 circuit")+"\n4.2 total: "+sc.t42+" / 3\n\nTASK 5 (auto-checked): "+sc.s5+" / 5\n"+pick("5.1 answer","5.2 size","5.4 (a)","5.4 (b)","5.4 (c)"),
   answers:"=== TEACHER MARKS THESE: the student's own words (25 points) ===\n"+pick("5.1 carries","5.2 working","5.3","6.1 final A","6.1 trace table","6.2 result","6.2 instruction","6.3","6.4","6.5")+"\n\n(Every line above that starts with ✔ is right, ✘ is wrong, – is empty.)"};
- const data={sheet:"G10 Final exam mock (clear answers)",max:25,id:A.rid,name:A.name,cls:A.cls,device,auto:sc.auto,t1:lg.t1,t2:lg.t2,t3:lg.t3,answers:lg.answers,cols,row};
+ const data={sheet:"G10 Final exam mock",max:25,id:A.rid,name:A.name,cls:A.cls,device,auto:sc.auto,t1:lg.t1,t2:lg.t2,t3:lg.t3,answers:lg.answers,cols,row};
  setMsg("Sending your answers to your teacher…","info");
  fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(data)}).then(r=>r.text()).then(t=>{if(t.trim()!=="ok")throw 0;A.sent=true;save();setMsg("Sent to your teacher. Your result ID: "+A.rid,"ok");}).catch(()=>{A.sent=false;save();setMsg("Could not send your answers. Check the internet, then press “Send again”.","bad");});
 }
