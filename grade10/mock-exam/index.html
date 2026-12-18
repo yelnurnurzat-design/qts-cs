@@ -157,6 +157,7 @@ document.addEventListener("input",e=>{const t=e.target;
 prog();
 const SHEET_URL="https://script.google.com/macros/s/AKfycbw0azep9CSHfCZveFbfdBEcGiwEgWr_MtiHmu55plcZHTjov25aOK1ZmxdaUTIQIyyZ/exec";
 const rid=n=>{const c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)];return s;};
+const KEY41="NOT (A OR B) AND C",R62="00101011",T61=[["17","3","0","yes"],["14","2","0","yes"],["11","1","0","yes"],["8","0","1","no"]];
 const P_COL=[0, 0, 1, 1, 1, 1, 0, 0],Q_COL=[0, 0, 0, 1, 0, 1, 0, 0],nb=s=>(s||"").replace(/\s+/g,""),nn=s=>(s||"").replace(/[\s,]/g,"");
 const scores=()=>{
  const s1=E.mc.filter((q,i)=>A.mc[i]===q.a).length,s2=E.match.ans.filter((a,i)=>A.match[i]===a).length,s3=E.gaps.filter((g,i)=>A.gap[i]===g.a).length;
@@ -169,13 +170,50 @@ const scores=()=>{
 let device="";try{device=localStorage.getItem("qts-device");if(!device){device=rid(4);localStorage.setItem("qts-device",device);}}catch(e){device=rid(4);}
 function sendResults(){
  const sc=scores();A.rid=A.rid||rid(6);save();
- const t61=[1,2,3,4].map(r=>"pass "+r+": "+[1,2,3,4].map(c=>A.t61[r+"_"+c]||"?").join(" / ")).join(" | ");
- const f=k=>(A.f[k]||"(empty)");
- const answers=["=== Task 4 ===","4.1: Z = "+f("e41"),"4.2 P: "+ROWS.map((r,i)=>A.tt["P"+i]||"-").join(" ")+"  Q: "+ROWS.map((r,i)=>A.tt["Q"+i]||"-").join(" "),"4.3 circuit: "+circText(),
-  "=== Task 5 ===","5.1 carries: "+f("w51")+" | answer: "+f("a51"),"5.2 working: "+f("w52")+" | size: "+f("a52")+" KB","5.3: "+f("a53"),"5.4: a="+f("n54a")+" b="+f("n54b")+" c="+f("n54c"),
-  "=== Task 6 ===","6.1 table: "+t61,"6.1 final A: "+f("a61"),"6.2: "+f("i62")+" -> "+f("b62"),"6.3: "+f("a63"),"6.4:\n"+f("a64"),"6.5: "+f("a65"),
-  "=== Tasks 1-3 (chosen) ===","T1: "+E.mc.map((q,i)=>A.mc[i]==null?"-":"abcd"[A.mc[i]]).join(" "),"T2: "+E.match.terms.map((t,i)=>A.match[i]||"-").join(" "),"T3: "+E.gaps.map((g,i)=>A.gap[i]||"-").join(", ")].join("\n");
- const data={sheet:"G10 Final exam mock",max:25,id:A.rid,name:A.name,cls:A.cls,device,auto:sc.auto,t1:"T1 "+sc.s1+"/7 | T2 "+sc.s2+"/5 | T3 "+sc.s3+"/5",t2:"4.2 "+sc.t42+"/3 | T5 auto "+sc.s5+"/5",t3:"Written answers (25 pts): marked by the teacher",answers};
+ const f=k=>(A.f[k]||"").trim();
+ const OK="\u2714",NO="\u2718",NA="\u2013";
+ // one cell: starts with a tick / cross / dash so the sheet can colour it, and always says what is right
+ const tick=(ok,shown,corr)=>!shown?NA+" no answer   (correct: "+corr+")":ok?OK+" correct: "+shown:NO+" WRONG: "+shown+"   (correct: "+corr+")";
+ const txt=k=>f(k)?f(k):NA+" no answer";
+ const exprOk=s=>{try{const t=s.toUpperCase().replace(/^Z\s*=\s*/,"").replace(/\(/g," ( ").replace(/\)/g," ) ").trim().split(/\s+/);let i=0,vv;
+  const prim=()=>{const x=t[i++];if(x==="NOT")return 1-prim();if(x==="("){const r=or();if(t[i++]!==")")throw 0;return r}if(x in vv)return vv[x];throw 0};
+  const and=()=>{let a=prim();while(t[i]==="AND"||t[i]==="NAND"){const o=t[i++],b=prim();a=o==="AND"?a&b:1-(a&b)}return a};
+  const xor=()=>{let a=and();while(t[i]==="XOR"){i++;a^=and()}return a};
+  const or=()=>{let a=xor();while(t[i]==="OR"||t[i]==="NOR"){const o=t[i++],b=xor();a=o==="OR"?a|b:1-(a|b)}return a};
+  return ROWS.every(r=>{vv={A:r[0],B:r[1],C:r[2]};i=0;const v=or();if(i<t.length)throw 0;return v===((1-(r[0]|r[1]))&r[2])});}catch(x){return null}};
+ const e41=f("e41"),r41=e41?exprOk(e41):false;
+ const c41=!e41?NA+" no answer   (correct: "+KEY41+")":r41===true?OK+" correct logic: "+e41+"   (teacher: check the brackets)":r41===null?"? could not be read automatically: "+e41+"   (teacher to check; correct: "+KEY41+")":NO+" WRONG: "+e41+"   (correct: "+KEY41+")";
+ const stu=(pre)=>ROWS.map((r,i)=>A.tt[pre+i]||"-").join(" ");
+ const c42=(pre,col,n,mk)=>n===8?OK+" correct: all 8 rows":(n===0&&!filled(A.tt)?NA+" no answer":NO+" WRONG: "+n+" of 8 rows right"+mk+"\nstudent: "+stu(pre)+"\ncorrect: "+col.join(" "));
+ const fb=circCheck(),cc=A.circ.n.length?(fb.k==="ok"?OK+" correct: the circuit works.   "+circText():NO+" WRONG: "+fb.t+"   "+circText()):NA+" no circuit drawn";
+ const bad61=T61.map((rw,r)=>[1,2,3,4].map(c=>(A.t61[(r+1)+"_"+c]||"").trim().toLowerCase()).join("/")!==rw.join("/")).filter(Boolean).length;
+ const l61=T61.map((rw,r)=>{const st=[1,2,3,4].map(c=>(A.t61[(r+1)+"_"+c]||"").trim().toLowerCase()),ok=st.join("/")===rw.join("/");return "pass "+(r+1)+": "+(ok?OK:NO)+" "+(st.every(x=>!x)?"(empty)":st.map(x=>x||"?").join(" / "))+(ok?"":"   (correct: "+rw.join(" / ")+")")}).join("\n");
+ const c61=!filled(A.t61)?NA+" no answer\n"+l61:(bad61?NO+" WRONG: "+bad61+" of 4 passes wrong\n":OK+" correct: all 4 passes\n")+l61;
+ const colL=i=>i<26?String.fromCharCode(65+i):"A"+String.fromCharCode(65+i-26);
+ const cols=["Received","Result ID","Name","Class","Device","Auto /25","Task 1 /7","Task 2 /5","Task 3 /5","4.2 /3","Task 5 auto /5"],
+  row=["",A.rid,A.name,A.cls,device,sc.auto,sc.s1,sc.s2,sc.s3,sc.t42,sc.s5];
+ const SH=[];cols.forEach(()=>SH.push(""));const add=(h,v,s)=>{cols.push(h);row.push(v);SH.push(s||h.split(" ")[0])};
+ E.mc.forEach((q,i)=>{const a=A.mc[i];add("1."+(i+1)+" "+q.q.slice(0,48)+"…",tick(a===q.a,a==null?"":"abcd"[a]+") "+q.o[a],"abcd"[q.a]+") "+q.o[q.a]))});
+ E.match.terms.forEach((t,i)=>{const v=(A.match[i]||"").toUpperCase(),d=x=>x+" – "+(E.match.defs["ABCDE".indexOf(x)]||"").slice(0,50)+"…";add("2."+(i+1)+" "+t,tick(v===E.match.ans[i],v?d(v):"",d(E.match.ans[i])))});
+ E.gaps.forEach((g,i)=>add("3."+(i+1)+" "+g.q.replace(/_+/g,"___").slice(0,48)+"…",tick(A.gap[i]===g.a,A.gap[i]||"",g.a)));
+ add("4.1 expression (auto-check, teacher confirms)",c41,"4.1 expression");
+ add("4.2 column P",c42("P",P_COL,sc.p,""),"4.2 column P");add("4.2 column Q",c42("Q",Q_COL,sc.q,"  (2 marks for 8, 1 mark for 6–7)"),"4.2 column Q");
+ add("4.3 circuit (auto-check)",cc,"4.3 circuit");
+ add("5.1 binary sum answer",tick(nb(A.f.a51)==="01111000",nb(A.f.a51),"01111000"),"5.1 answer");add("5.1 carries (teacher marks)",txt("w51"),"5.1 carries");
+ add("5.2 file size",tick(sc.r52===1,f("a52")?f("a52")+" KB":"","90 KB"),"5.2 size");add("5.2 working (teacher marks)",txt("w52"),"5.2 working");
+ add("5.3 lossy / lossless (teacher marks)",txt("a53"),"5.3");
+ ["a","b","c"].forEach((k,i)=>{const w=["169","01110010","55"][i];add("5.4 "+E.q54[i].slice(0,48),tick(sc.r54[i],f("n54"+k),w),"5.4 ("+k+")")});
+ add("6.1 final value of A",tick(nn(A.f.a61)==="8",f("a61"),"8"),"6.1 final A");add("6.1 trace table, pass by pass",c61,"6.1 trace table");
+ add("6.2 new binary number",tick(nb(A.f.b62)===R62,nb(A.f.b62),R62),"6.2 result");add("6.2 instruction (teacher marks)",txt("i62"),"6.2 instruction");
+ add("6.3 compiler vs interpreter (teacher marks)",txt("a63"),"6.3");add("6.4 assembly program (teacher marks)",txt("a64"),"6.4");add("6.5 buffer (teacher marks)",txt("a65"),"6.5");
+ cols.push("WRITTEN /25 (teacher types here)");row.push("");cols.push("TOTAL /50");row.push('=IF(ISNUMBER('+colL(cols.length-2)+'{r}),F{r}+'+colL(cols.length-2)+'{r},"")');
+ const ln=(from,to)=>row.map((v,i)=>[SH[i],v]).slice(from,to).filter(x=>x[0]).map(x=>x[0]+"  "+x[1]).join("\n");
+ const pick=(...n)=>n.map(k=>SH.indexOf(k)).filter(i=>i>=0).map(i=>SH[i]+"  "+row[i]).join("\n");
+ const lg={t1:"TASK 1 multiple choice: "+sc.s1+" / 7\n"+ln(11,18),
+  t2:"TASK 2 matching: "+sc.s2+" / 5\n"+ln(18,23)+"\n\nTASK 3 gaps: "+sc.s3+" / 5\n"+ln(23,28),
+  t3:"TASK 4 (auto-checked)\n"+pick("4.1 expression","4.2 column P","4.2 column Q","4.3 circuit")+"\n4.2 total: "+sc.t42+" / 3\n\nTASK 5 (auto-checked): "+sc.s5+" / 5\n"+pick("5.1 answer","5.2 size","5.4 (a)","5.4 (b)","5.4 (c)"),
+  answers:"=== TEACHER MARKS THESE: the student's own words (25 points) ===\n"+pick("5.1 carries","5.2 working","5.3","6.1 final A","6.1 trace table","6.2 result","6.2 instruction","6.3","6.4","6.5")+"\n\n(Every line above that starts with ✔ is right, ✘ is wrong, – is empty.)"};
+ const data={sheet:"G10 Final exam mock (clear answers)",max:25,id:A.rid,name:A.name,cls:A.cls,device,auto:sc.auto,t1:lg.t1,t2:lg.t2,t3:lg.t3,answers:lg.answers,cols,row};
  setMsg("Sending your answers to your teacher…","info");
  fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(data)}).then(r=>r.text()).then(t=>{if(t.trim()!=="ok")throw 0;A.sent=true;save();setMsg("Sent to your teacher. Your result ID: "+A.rid,"ok");}).catch(()=>{A.sent=false;save();setMsg("Could not send your answers. Check the internet, then press “Send again”.","bad");});
 }
